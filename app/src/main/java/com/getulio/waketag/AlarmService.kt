@@ -1,4 +1,4 @@
-package com.getulio.qralarm
+package com.getulio.waketag
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -29,13 +29,13 @@ import android.util.Log
 class AlarmService : Service() {
 
     companion object {
-        const val ACTION_START = "com.getulio.qralarm.START"
-        const val ACTION_RESUME = "com.getulio.qralarm.RESUME"
-        const val ACTION_MUTE = "com.getulio.qralarm.MUTE"
-        const val ACTION_STOP = "com.getulio.qralarm.STOP"
+        const val ACTION_START = "com.getulio.waketag.START"
+        const val ACTION_RESUME = "com.getulio.waketag.RESUME"
+        const val ACTION_MUTE = "com.getulio.waketag.MUTE"
+        const val ACTION_STOP = "com.getulio.waketag.STOP"
         private const val CHANNEL_ID = "alarm_ring"
         private const val NOTIF_ID = 42
-        private const val TAG = "QrAlarm"
+        private const val TAG = "WakeTag"
     }
 
     private val alarmAttributes: AudioAttributes = AudioAttributes.Builder()
@@ -236,7 +236,7 @@ class AlarmService : Service() {
     private fun acquireWakeLock() {
         if (wakeLock?.isHeld == true) return
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "qralarm:ring").apply {
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "waketag:ring").apply {
             setReferenceCounted(false)
             acquire(60 * 60 * 1000L)
         }

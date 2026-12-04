@@ -22,7 +22,7 @@
     <application
         android:allowBackup="false"
         android:icon="@android:drawable/sym_def_app_icon"
-        android:label="QR Alarm"
+        android:label="WakeTag"
         android:theme="@style/AppTheme">
 
         <activity

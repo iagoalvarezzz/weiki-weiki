@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "QrAlarm"
+rootProject.name = "WakeTag"
 include(":app")

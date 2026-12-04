@@ -1,4 +1,4 @@
-package com.getulio.qralarm
+package com.getulio.waketag
 
 import android.Manifest
 import android.app.Activity
@@ -159,7 +159,7 @@ class RingActivity : Activity() {
         try {
             startService(Intent(this, AlarmService::class.java).setAction(action))
         } catch (e: Exception) {
-            Log.e("QrAlarm", "No se pudo enviar $action al servicio", e)
+            Log.e("WakeTag", "No se pudo enviar $action al servicio", e)
         }
     }
 

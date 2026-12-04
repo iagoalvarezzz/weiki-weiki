@@ -1,4 +1,6 @@
-# QR Alarm (fase 1)
+# WakeTag (fase 1)
+
+Se llama WakeTag porque el apagado va ligado a una etiqueta física: hoy un QR y, más adelante, también NFC.
 
 Alarma para Android que solo se apaga leyendo un QR que tú pegas lejos de la cama (el baño).
 Incluye "Silenciar 30 s" con un máximo de 3 usos por alarma.
@@ -20,7 +22,7 @@ Estado: el Kotlin compila contra la API de Android 34 (con stubs de ZXing hechos
 
 **Opción A, Android Studio (Windows):** abre la carpeta, espera al sync de Gradle y pulsa Run con el móvil conectado (depuración USB). El APK queda en `app/build/outputs/apk/debug/`.
 
-**Opción B, GitHub Actions:** sube la carpeta a un repo tuyo. El workflow `.github/workflows/build.yml` compila el APK y lo deja como artefacto `qralarm-debug-apk` en la pestaña Actions.
+**Opción B, GitHub Actions:** sube la carpeta a un repo tuyo. El workflow `.github/workflows/build.yml` compila el APK y lo deja como artefacto `waketag-debug-apk` en la pestaña Actions.
 
 Requisitos: JDK 17. Versiones: AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, compileSdk 34, minSdk 27. Única dependencia: `zxing-android-embedded:4.3.0`.
 
@@ -44,9 +46,9 @@ El panel de estado de la pantalla principal indica qué permisos faltan.
 - **Reinicio con PIN**: la app no puede sonar hasta que desbloquees el móvil (no usa Direct Boot todavía).
 - **Si pierdes el QR**: la alarma no se apaga. Guarda una copia del QR (mismo texto, vuelve a generarlo) en otro sitio. Salida de emergencia desde el PC con la depuración USB activa (borra los datos de la app y cancela sus alarmas; tendrás que volver a configurarla):
 
-      adb shell pm clear com.getulio.qralarm
+      adb shell pm clear com.getulio.waketag
 
-- Si Android o MIUI deniegan arrancar el servicio en segundo plano, el sonido no arranca. El log está en `adb logcat -s QrAlarm`.
+- Si Android o MIUI deniegan arrancar el servicio en segundo plano, el sonido no arranca. El log está en `adb logcat -s WakeTag`.
 - Sin permiso de alarmas exactas, la app programa una alarma inexacta, que puede retrasarse y que Android 12+ puede no dejar sonar en segundo plano. Mantén ese permiso en OK.
 - Si el tono de alarma del sistema no se puede leer, suena un pitido incluido en la app (`res/raw/fallback_alarm.wav`).
 

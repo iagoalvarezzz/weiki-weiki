@@ -1,4 +1,4 @@
-package com.getulio.qralarm
+package com.getulio.waketag
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -14,7 +14,7 @@ object AlarmScheduler {
     const val RC_TEST = 2
     private const val RC_SHOW = 3
     const val RC_RESUME = 4
-    private const val TAG = "QrAlarm"
+    private const val TAG = "WakeTag"
 
     private fun fire(c: Context, requestCode: Int, reschedule: Boolean): PendingIntent {
         val i = Intent(c, AlarmReceiver::class.java)

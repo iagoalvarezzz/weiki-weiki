@@ -1,4 +1,4 @@
-package com.getulio.qralarm
+package com.getulio.waketag
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -9,10 +9,10 @@ import android.util.Log
 class AlarmReceiver : BroadcastReceiver() {
 
     companion object {
-        const val ACTION_FIRE = "com.getulio.qralarm.FIRE"
+        const val ACTION_FIRE = "com.getulio.waketag.FIRE"
         const val EXTRA_RESCHEDULE = "reschedule"
         const val EXTRA_ONLY_IF_RINGING = "only_if_ringing"
-        private const val TAG = "QrAlarm"
+        private const val TAG = "WakeTag"
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -21,7 +21,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
         // Mantiene la CPU despierta hasta que el servicio tome su propio wake lock.
         (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "qralarm:fire")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "waketag:fire")
             .acquire(30_000L)
 
         // Reprograma ya la siguiente ocurrencia (al menos 1 min después, para no repetir la actual).

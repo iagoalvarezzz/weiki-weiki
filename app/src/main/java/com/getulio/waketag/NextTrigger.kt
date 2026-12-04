@@ -1,4 +1,4 @@
-package com.getulio.qralarm
+package com.getulio.waketag
 
 import java.time.LocalTime
 import java.time.ZonedDateTime

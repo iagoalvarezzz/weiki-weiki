@@ -1,4 +1,4 @@
-package com.getulio.qralarm
+package com.getulio.waketag
 
 import android.Manifest
 import android.app.Activity
@@ -58,7 +58,7 @@ class MainActivity : Activity() {
         dayBoxes.forEachIndexed { i, box -> box.isChecked = ((mask shr i) and 1) == 1 }
         switchEnabled.isChecked = Prefs.enabled(this)
         val saved = Prefs.secret(this)
-        etSecret.setText(if (saved.isNotBlank()) saved else "QRALARM-" + UUID.randomUUID().toString().take(8))
+        etSecret.setText(if (saved.isNotBlank()) saved else "WAKETAG-" + UUID.randomUUID().toString().take(8))
         if (saved.isNotBlank()) showQr(saved)
         loading = false
 

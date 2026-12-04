@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.getulio.qralarm"
+    namespace = "com.getulio.waketag"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.getulio.qralarm"
+        applicationId = "com.getulio.waketag"
         minSdk = 27
         targetSdk = 34
         versionCode = 1

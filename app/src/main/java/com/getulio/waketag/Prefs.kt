@@ -1,4 +1,4 @@
-package com.getulio.qralarm
+package com.getulio.waketag
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -9,7 +9,7 @@ object Prefs {
     const val MUTE_MS = 30_000L
 
     private fun sp(c: Context): SharedPreferences =
-        c.applicationContext.getSharedPreferences("qralarm", Context.MODE_PRIVATE)
+        c.applicationContext.getSharedPreferences("waketag", Context.MODE_PRIVATE)
 
     fun hour(c: Context): Int = sp(c).getInt("hour", 7)
     fun minute(c: Context): Int = sp(c).getInt("minute", 0)

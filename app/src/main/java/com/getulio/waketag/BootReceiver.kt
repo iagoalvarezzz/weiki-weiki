@@ -1,4 +1,4 @@
-package com.getulio.qralarm
+package com.getulio.waketag
 
 import android.content.BroadcastReceiver
 import android.content.Context
