@@ -1,0 +1,39 @@
+package com.getulio.qralarm
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.os.PowerManager
+import android.util.Log
+
+class AlarmReceiver : BroadcastReceiver() {
+
+    companion object {
+        const val ACTION_FIRE = "com.getulio.qralarm.FIRE"
+        const val EXTRA_RESCHEDULE = "reschedule"
+        const val EXTRA_ONLY_IF_RINGING = "only_if_ringing"
+        private const val TAG = "QrAlarm"
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != ACTION_FIRE) return
+        if (intent.getBooleanExtra(EXTRA_ONLY_IF_RINGING, false) && !Prefs.ringing(context)) return
+
+        // Mantiene la CPU despierta hasta que el servicio tome su propio wake lock.
+        (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "qralarm:fire")
+            .acquire(30_000L)
+
+        // Reprograma ya la siguiente ocurrencia (al menos 1 min después, para no repetir la actual).
+        if (intent.getBooleanExtra(EXTRA_RESCHEDULE, true)) {
+            AlarmScheduler.scheduleFromPrefs(context, 60_000L)
+        }
+        try {
+            context.startForegroundService(
+                Intent(context, AlarmService::class.java).setAction(AlarmService.ACTION_START)
+            )
+        } catch (e: Exception) {
+            Log.e(TAG, "No se pudo iniciar el servicio de alarma", e)
+        }
+    }
+}

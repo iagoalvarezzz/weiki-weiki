@@ -1,0 +1,56 @@
+# QR Alarm (fase 1)
+
+Alarma para Android que solo se apaga leyendo un QR que tú pegas lejos de la cama (el baño).
+Incluye "Silenciar 30 s" con un máximo de 3 usos por alarma.
+
+Estado: el Kotlin compila contra la API de Android 34 (con stubs de ZXing hechos a partir de sus firmas reales) y la lógica de la próxima alarma pasa 8 pruebas. **No se ha hecho el build completo con Gradle/AGP ni se ha probado en un móvil.** Si algo falla, pásame el log.
+
+## Qué hace
+
+- Alarma diaria con hora y días de la semana (por defecto, lunes a viernes). Usa `setAlarmClock`, exenta de Doze.
+- Al sonar: servicio en primer plano + pantalla sobre el bloqueo con la cámara. Solo se apaga leyendo el QR guardado.
+- Volumen de alarma forzado al máximo cada 2 s. Los botones de volumen no la bajan.
+- Atrás no hace nada. Inicio no se puede bloquear (hasta la fase 2), pero la alarma sigue sonando aunque salgas de la pantalla.
+- "Silenciar 30 s": pausa el sonido 30 s y vuelve a sonar sola. Máximo 3 por alarma (`Prefs.MAX_MUTES`, `Prefs.MUTE_MS`).
+- Si el móvil se reinicia con la alarma sin apagar, vuelve a sonar al arrancar (tras desbloquear el PIN).
+- Si el servicio muere o quitas la app de recientes con la alarma sonando, se pide un relanzamiento a los 1,5 s.
+- Salvaguarda: si no hay QR guardado, la alarma no puede activarse. Si aun así sonara sin QR, aparece un botón para apagarla.
+
+## Compilar
+
+**Opción A, Android Studio (Windows):** abre la carpeta, espera al sync de Gradle y pulsa Run con el móvil conectado (depuración USB). El APK queda en `app/build/outputs/apk/debug/`.
+
+**Opción B, GitHub Actions:** sube la carpeta a un repo tuyo. El workflow `.github/workflows/build.yml` compila el APK y lo deja como artefacto `qralarm-debug-apk` en la pestaña Actions.
+
+Requisitos: JDK 17. Versiones: AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, compileSdk 34, minSdk 27. Única dependencia: `zxing-android-embedded:4.3.0`.
+
+## Primer uso
+
+1. Abre la app, revisa el texto del QR (hay uno aleatorio por defecto) y pulsa **Guardar y mostrar QR**.
+2. Imprime ese QR (o haz una captura y la imprimes). Pégalo en el baño, en papel, no en otra pantalla.
+3. Pulsa **Conceder permisos** hasta que el panel de estado muestre OK en cámara y alarmas exactas. La app no deja activar la alarma sin permiso de cámara.
+4. Pulsa **Batería sin restricciones** y concede la exención.
+5. En **Ajustes de la app** (MIUI/HyperOS): activa *Inicio automático*, *Mostrar en pantalla de bloqueo* y *Ventanas emergentes en segundo plano*. Sin esto, la pantalla del QR puede no aparecer sobre el bloqueo (el sonido sí suena siempre).
+6. Bloquea la app en Recientes (mantén pulsada su tarjeta y elige el candado).
+7. Elige hora y días, activa **Alarma activada**.
+8. Pulsa **Probar alarma en 10 s**, bloquea la pantalla y comprueba: suena, aparece la cámara, el QR incorrecto no apaga, el correcto sí, el silencio de 30 s funciona.
+
+El panel de estado de la pantalla principal indica qué permisos faltan.
+
+## Límites conocidos (fase 1)
+
+- **Forzar cierre** (Ajustes, Apps, Forzar detención) detiene el servicio y cancela las alarmas futuras. La alarma queda "pendiente": al abrir la app vuelve a sonar. Se evita del todo en la fase 2 (modo kiosco).
+- **Apagado del móvil**: no se bloquea en la fase 1. Tras reiniciar y desbloquear, la alarma vuelve a sonar. Un reinicio forzado por hardware, la batería agotada o el modo recovery quedan fuera del control de cualquier app.
+- **Reinicio con PIN**: la app no puede sonar hasta que desbloquees el móvil (no usa Direct Boot todavía).
+- **Si pierdes el QR**: la alarma no se apaga. Guarda una copia del QR (mismo texto, vuelve a generarlo) en otro sitio. Salida de emergencia desde el PC con la depuración USB activa (borra los datos de la app y cancela sus alarmas; tendrás que volver a configurarla):
+
+      adb shell pm clear com.getulio.qralarm
+
+- Si Android o MIUI deniegan arrancar el servicio en segundo plano, el sonido no arranca. El log está en `adb logcat -s QrAlarm`.
+- Sin permiso de alarmas exactas, la app programa una alarma inexacta, que puede retrasarse y que Android 12+ puede no dejar sonar en segundo plano. Mantén ese permiso en OK.
+- Si el tono de alarma del sistema no se puede leer, suena un pitido incluido en la app (`res/raw/fallback_alarm.wav`).
+
+## Siguiente
+
+- NFC como alternativa al QR (lectura por UID de la etiqueta, mismo flujo de apagado).
+- Fase 2: device owner + lock task para quitar el menú de apagado, Direct Boot y bloqueo de Ajustes.

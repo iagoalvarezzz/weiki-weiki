@@ -1,0 +1,210 @@
+package com.getulio.qralarm
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.util.Log
+import android.view.KeyEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.TextView
+import android.widget.Toast
+import com.google.zxing.BarcodeFormat
+import com.journeyapps.barcodescanner.BarcodeCallback
+import com.journeyapps.barcodescanner.BarcodeResult
+import com.journeyapps.barcodescanner.DecoratedBarcodeView
+import com.journeyapps.barcodescanner.DefaultDecoderFactory
+
+/** Pantalla que se muestra sobre el bloqueo mientras suena la alarma. Solo se cierra al leer el QR correcto. */
+class RingActivity : Activity() {
+
+    private lateinit var barcodeView: DecoratedBarcodeView
+    private lateinit var tvStatus: TextView
+    private lateinit var btnTorch: Button
+    private lateinit var btnMute: Button
+    private lateinit var btnCameraPerm: Button
+    private lateinit var btnManualOff: Button
+
+    private var torchOn = false
+    private var done = false
+    private var askedCamera = false
+    private var lastWrongAt = 0L
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val tick = object : Runnable {
+        override fun run() {
+            refreshUi()
+            handler.postDelayed(this, 500L)
+        }
+    }
+
+    // possibleResultPoints es un método por defecto de la interfaz: no hace falta implementarlo.
+    private val callback = BarcodeCallback { result: BarcodeResult? ->
+        val text = result?.text
+        if (text != null && !done) {
+            if (text == Prefs.secret(this@RingActivity)) {
+                success()
+            } else {
+                lastWrongAt = System.currentTimeMillis()
+                tvStatus.text = "Ese QR no es el correcto"
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setShowWhenLocked(true)
+        setTurnScreenOn(true)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        volumeControlStream = AudioManager.STREAM_ALARM
+        setContentView(R.layout.activity_ring)
+
+        barcodeView = findViewById(R.id.barcodeView)
+        tvStatus = findViewById(R.id.tvRingStatus)
+        btnTorch = findViewById(R.id.btnTorch)
+        btnMute = findViewById(R.id.btnMute)
+        btnCameraPerm = findViewById(R.id.btnCameraPerm)
+        btnManualOff = findViewById(R.id.btnManualOff)
+
+        barcodeView.barcodeView.decoderFactory = DefaultDecoderFactory(listOf(BarcodeFormat.QR_CODE))
+        barcodeView.setStatusText("")
+        barcodeView.decodeContinuous(callback)
+
+        btnTorch.setOnClickListener {
+            torchOn = !torchOn
+            if (torchOn) barcodeView.setTorchOn() else barcodeView.setTorchOff()
+            btnTorch.text = if (torchOn) "Apagar linterna" else "Linterna"
+        }
+
+        btnMute.setOnClickListener {
+            sendToService(AlarmService.ACTION_MUTE)
+            handler.postDelayed({ refreshUi() }, 250L)
+        }
+
+        // Si el permiso de cámara se denegó con "no volver a preguntar", solo queda abrir los ajustes.
+        btnCameraPerm.setOnClickListener {
+            if (shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) || !askedCamera) {
+                askedCamera = true
+                requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA)
+            } else {
+                startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                        .setData(Uri.parse("package:$packageName"))
+                )
+            }
+        }
+
+        // Salvaguarda: sin QR configurado la alarma no podría apagarse nunca.
+        btnManualOff.setOnClickListener { success() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!Prefs.ringing(this)) {
+            done = true
+            finish()
+            return
+        }
+        // Si el servicio murió (cierre forzado, actualización...), esta pantalla lo vuelve a poner en marcha.
+        sendToService(AlarmService.ACTION_RESUME)
+        if (hasCamera()) {
+            barcodeView.resume()
+        } else if (!askedCamera) {
+            askedCamera = true
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), REQ_CAMERA)
+        }
+        handler.post(tick)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        barcodeView.pause()
+        handler.removeCallbacks(tick)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_CAMERA && grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        ) {
+            barcodeView.resume()
+        }
+    }
+
+    // El botón Atrás no hace nada. (Inicio no se puede bloquear sin modo kiosco: la alarma sigue sonando igualmente.)
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun onBackPressed() {
+    }
+
+    // Los botones de volumen no hacen nada en esta pantalla.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        return when (event.keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE -> true
+            else -> super.dispatchKeyEvent(event)
+        }
+    }
+
+    private fun hasCamera(): Boolean =
+        checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    private fun sendToService(action: String) {
+        try {
+            startService(Intent(this, AlarmService::class.java).setAction(action))
+        } catch (e: Exception) {
+            Log.e("QrAlarm", "No se pudo enviar $action al servicio", e)
+        }
+    }
+
+    private fun refreshUi() {
+        if (done) return
+        if (!Prefs.ringing(this)) {
+            done = true
+            finish()
+            return
+        }
+        val now = System.currentTimeMillis()
+        val until = Prefs.muteUntil(this)
+        val left = Prefs.MAX_MUTES - Prefs.muteUsed(this)
+        if (until > now) {
+            btnMute.isEnabled = false
+            btnMute.text = "Silenciada: ${(until - now + 999L) / 1000L} s"
+        } else {
+            btnMute.isEnabled = left > 0
+            btnMute.text = "Silenciar 30 s (quedan $left)"
+        }
+        val noSecret = Prefs.secret(this).isBlank()
+        val camera = hasCamera()
+        btnManualOff.visibility = if (noSecret) View.VISIBLE else View.GONE
+        btnCameraPerm.visibility = if (camera) View.GONE else View.VISIBLE
+        if (now - lastWrongAt > 2_500L) {
+            tvStatus.text = when {
+                noSecret -> "No hay QR configurado"
+                !camera -> "Falta el permiso de cámara"
+                else -> "Escanea el QR para apagar la alarma"
+            }
+        }
+    }
+
+    private fun success() {
+        if (done) return
+        done = true
+        barcodeView.pause()
+        // El estado se limpia aquí, de forma síncrona, para que MainActivity no reabra esta pantalla al volver.
+        Prefs.clearRingState(this)
+        sendToService(AlarmService.ACTION_STOP)
+        Toast.makeText(this, "Alarma apagada", Toast.LENGTH_SHORT).show()
+        finish()
+    }
+
+    companion object {
+        private const val REQ_CAMERA = 7
+    }
+}
