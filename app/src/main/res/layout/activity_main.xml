@@ -137,7 +137,7 @@
             android:id="@+id/btnPerms"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Conceder permisos (cámara, notificaciones, alarmas exactas)" />
+            android:text="Conceder permisos (cámara, notificaciones, alarmas, pantalla completa)" />
 
         <Button
             android:id="@+id/btnBattery"

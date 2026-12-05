@@ -133,6 +133,11 @@ class MainActivity : Activity() {
                     Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
                         .setData(Uri.parse("package:$packageName"))
                 )
+                // Android 14+: sin este permiso la pantalla del QR no aparece sobre el bloqueo.
+                Build.VERSION.SDK_INT >= 34 && !nm().canUseFullScreenIntent() -> startActivity(
+                    Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
+                        .setData(Uri.parse("package:$packageName"))
+                )
                 else -> toast("Permisos concedidos")
             }
         }
@@ -188,7 +193,7 @@ class MainActivity : Activity() {
     }
 
     private fun refreshStatus() {
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val nm = nm()
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
 
         val next = AlarmScheduler.nextTrigger(this)
@@ -212,6 +217,9 @@ class MainActivity : Activity() {
             append("Batería sin restricciones: ${okText(battery)}")
         }
     }
+
+    private fun nm(): NotificationManager =
+        getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     private fun okText(ok: Boolean): String = if (ok) "OK" else "FALTA"
 

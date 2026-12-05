@@ -5,7 +5,17 @@ Se llama WakeTag porque el apagado va ligado a una etiqueta física: hoy un QR y
 Alarma para Android que solo se apaga leyendo un QR que tú pegas lejos de la cama (el baño).
 Incluye "Silenciar 30 s" con un máximo de 3 usos por alarma.
 
-Estado: el Kotlin compila contra la API de Android 34 (con stubs de ZXing hechos a partir de sus firmas reales) y la lógica de la próxima alarma pasa 8 pruebas. **No se ha hecho el build completo con Gradle/AGP ni se ha probado en un móvil.** Si algo falla, pásame el log.
+Estado: compila con Gradle 8.7 / AGP 8.5.2 / JDK 17 sin errores (Android Lint: 0 errores) y las 10 pruebas de `NextTriggerTest` pasan. **Aún no se ha probado en un móvil.** Si algo falla, pásame el log (`adb logcat -s WakeTag`).
+
+## Instalar en el móvil
+
+Cada push a `main` compila el APK y lo publica como Release:
+
+1. En el navegador del móvil, con la sesión de GitHub iniciada (el repo es privado), abre `https://github.com/iagoalvarezzz/qralarm/releases/latest` (o la sección **Releases** del repo).
+2. Descarga `waketag.apk` y ábrelo. La primera vez Android pedirá permitir "instalar apps desconocidas" para el navegador.
+3. Para actualizar, repite lo mismo: se instala encima y conserva la configuración. Todas las versiones van firmadas con la misma clave (`app/signing/waketag.keystore`) y el número de versión sube en cada build.
+
+Si renombras el repo, la URL cambia con él (GitHub redirige la antigua).
 
 ## Qué hace
 
@@ -20,9 +30,11 @@ Estado: el Kotlin compila contra la API de Android 34 (con stubs de ZXing hechos
 
 ## Compilar
 
-**Opción A, Android Studio (Windows):** abre la carpeta, espera al sync de Gradle y pulsa Run con el móvil conectado (depuración USB). El APK queda en `app/build/outputs/apk/debug/`.
+**GitHub Actions:** `.github/workflows/build.yml` pasa las pruebas, compila y, desde `main`, publica la Release. El APK también queda como artefacto `waketag-apk` en la ejecución.
 
-**Opción B, GitHub Actions:** sube la carpeta a un repo tuyo. El workflow `.github/workflows/build.yml` compila el APK y lo deja como artefacto `waketag-debug-apk` en la pestaña Actions.
+**Android Studio:** abre la carpeta, espera al sync de Gradle y pulsa Run con el móvil conectado (depuración USB).
+
+**Terminal:** `./gradlew testDebugUnitTest assembleDebug` (en Windows, `gradlew.bat`). El APK queda en `app/build/outputs/apk/debug/`.
 
 Requisitos: JDK 17. Versiones: AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, compileSdk 34, minSdk 27. Única dependencia: `zxing-android-embedded:4.3.0`.
 
@@ -30,7 +42,7 @@ Requisitos: JDK 17. Versiones: AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, compileSdk 
 
 1. Abre la app, revisa el texto del QR (hay uno aleatorio por defecto) y pulsa **Guardar y mostrar QR**.
 2. Imprime ese QR (o haz una captura y la imprimes). Pégalo en el baño, en papel, no en otra pantalla.
-3. Pulsa **Conceder permisos** hasta que el panel de estado muestre OK en cámara y alarmas exactas. La app no deja activar la alarma sin permiso de cámara.
+3. Pulsa **Conceder permisos** hasta que el panel de estado muestre OK en cámara, alarmas exactas, notificaciones y pantalla completa. La app no deja activar la alarma sin permiso de cámara.
 4. Pulsa **Batería sin restricciones** y concede la exención.
 5. En **Ajustes de la app** (MIUI/HyperOS): activa *Inicio automático*, *Mostrar en pantalla de bloqueo* y *Ventanas emergentes en segundo plano*. Sin esto, la pantalla del QR puede no aparecer sobre el bloqueo (el sonido sí suena siempre).
 6. Bloquea la app en Recientes (mantén pulsada su tarjeta y elige el candado).
