@@ -11,28 +11,56 @@ object Prefs {
     private fun sp(c: Context): SharedPreferences =
         c.applicationContext.getSharedPreferences("waketag", Context.MODE_PRIVATE)
 
-    fun hour(c: Context): Int = sp(c).getInt("hour", 7)
-    fun minute(c: Context): Int = sp(c).getInt("minute", 0)
+    /**
+     * Lista de alarmas. La primera vez que se lee, convierte la alarma única de la versión
+     * anterior (claves hour/minute/days/enabled) en el primer elemento de la lista.
+     */
+    fun alarms(c: Context): List<AlarmSpec> {
+        val prefs = sp(c)
+        prefs.getString("alarms", null)?.let { return AlarmSpec.decodeAll(it) }
+        val migrated = if (prefs.contains("hour") || prefs.contains("enabled")) {
+            listOf(
+                AlarmSpec(
+                    id = 1,
+                    hour = prefs.getInt("hour", 7),
+                    minute = prefs.getInt("minute", 0),
+                    days = prefs.getInt("days", AlarmSpec.WEEKDAYS),
+                    enabled = prefs.getBoolean("enabled", false),
+                )
+            )
+        } else {
+            emptyList()
+        }
+        setAlarms(c, migrated)
+        return migrated
+    }
 
-    /** bit0 = lunes ... bit6 = domingo. Por defecto lunes a viernes. */
-    fun days(c: Context): Int = sp(c).getInt("days", 0b0011111)
-    fun enabled(c: Context): Boolean = sp(c).getBoolean("enabled", false)
+    fun setAlarms(c: Context, alarms: List<AlarmSpec>) {
+        sp(c).edit().putString("alarms", AlarmSpec.encodeAll(alarms))
+            .remove("hour").remove("minute").remove("days").remove("enabled").commit()
+    }
+
+    fun upsertAlarm(c: Context, alarm: AlarmSpec) {
+        setAlarms(c, alarms(c).filter { it.id != alarm.id } + alarm)
+    }
+
+    fun deleteAlarm(c: Context, id: Int) {
+        setAlarms(c, alarms(c).filter { it.id != id })
+    }
+
+    fun newAlarmId(c: Context): Int = (alarms(c).maxOfOrNull { it.id } ?: 0) + 1
+
+    /** Las alarmas de una sola vez se desactivan al sonar, como en el reloj del móvil. */
+    fun disableOneShots(c: Context, ids: IntArray) {
+        val list = alarms(c)
+        if (list.none { it.id in ids && it.oneShot && it.enabled }) return
+        setAlarms(c, list.map { if (it.id in ids && it.oneShot) it.copy(enabled = false) else it })
+    }
+
     fun secret(c: Context): String = sp(c).getString("secret", "") ?: ""
     fun ringing(c: Context): Boolean = sp(c).getBoolean("ringing", false)
     fun muteUsed(c: Context): Int = sp(c).getInt("muteUsed", 0)
     fun muteUntil(c: Context): Long = sp(c).getLong("muteUntil", 0L)
-
-    fun setTime(c: Context, hour: Int, minute: Int) {
-        sp(c).edit().putInt("hour", hour).putInt("minute", minute).commit()
-    }
-
-    fun setDays(c: Context, mask: Int) {
-        sp(c).edit().putInt("days", mask).commit()
-    }
-
-    fun setEnabled(c: Context, value: Boolean) {
-        sp(c).edit().putBoolean("enabled", value).commit()
-    }
 
     fun setSecret(c: Context, value: String) {
         sp(c).edit().putString("secret", value).commit()

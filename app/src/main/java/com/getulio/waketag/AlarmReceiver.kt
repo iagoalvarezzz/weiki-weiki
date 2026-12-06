@@ -12,6 +12,7 @@ class AlarmReceiver : BroadcastReceiver() {
         const val ACTION_FIRE = "com.getulio.waketag.FIRE"
         const val EXTRA_RESCHEDULE = "reschedule"
         const val EXTRA_ONLY_IF_RINGING = "only_if_ringing"
+        const val EXTRA_ALARM_IDS = "alarm_ids"
         private const val TAG = "WakeTag"
     }
 
@@ -26,6 +27,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
         // Reprograma ya la siguiente ocurrencia (al menos 1 min después, para no repetir la actual).
         if (intent.getBooleanExtra(EXTRA_RESCHEDULE, true)) {
+            intent.getIntArrayExtra(EXTRA_ALARM_IDS)?.let { Prefs.disableOneShots(context, it) }
             AlarmScheduler.scheduleFromPrefs(context, 60_000L)
         }
         try {

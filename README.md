@@ -19,7 +19,7 @@ Si renombras el repo, la URL cambia con él (GitHub redirige la antigua).
 
 ## Qué hace
 
-- Alarma diaria con hora y días de la semana (por defecto, lunes a viernes). Usa `setAlarmClock`, exenta de Doze.
+- Varias alarmas, como en el reloj del móvil: cada una con su hora, sus días y un interruptor para activarla o desactivarla. Sin días marcados suena una sola vez y se desactiva sola. Pulsa una alarma para cambiarla o eliminarla. Usa `setAlarmClock`, exenta de Doze.
 - Al sonar: servicio en primer plano + pantalla sobre el bloqueo con la cámara. Solo se apaga leyendo el QR guardado.
 - Volumen de alarma forzado al máximo cada 2 s. Los botones de volumen no la bajan.
 - Atrás no hace nada. Inicio no se puede bloquear (hasta la fase 2), pero la alarma sigue sonando aunque salgas de la pantalla.
@@ -46,7 +46,7 @@ Requisitos: JDK 17. Versiones: AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, compileSdk 
 4. Pulsa **Batería sin restricciones** y concede la exención.
 5. En **Ajustes de la app** (MIUI/HyperOS): activa *Inicio automático*, *Mostrar en pantalla de bloqueo* y *Ventanas emergentes en segundo plano*. Sin esto, la pantalla del QR puede no aparecer sobre el bloqueo (el sonido sí suena siempre).
 6. Bloquea la app en Recientes (mantén pulsada su tarjeta y elige el candado).
-7. Elige hora y días, activa **Alarma activada**.
+7. Pulsa **+ Añadir alarma**, elige la hora (y los días si quieres que se repita) y pulsa **Guardar**. Queda activada; el interruptor de cada alarma la activa o desactiva.
 8. Pulsa **Probar alarma en 10 s**, bloquea la pantalla y comprueba: suena, aparece la cámara, el QR incorrecto no apaga, el correcto sí, el silencio de 30 s funciona.
 
 El panel de estado de la pantalla principal indica qué permisos faltan.

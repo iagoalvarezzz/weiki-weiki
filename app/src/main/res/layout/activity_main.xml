@@ -17,80 +17,34 @@
             android:textSize="24sp"
             android:textStyle="bold" />
 
-        <TimePicker
-            android:id="@+id/timePicker"
+        <TextView
+            android:id="@+id/tvNext"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:timePickerMode="spinner" />
+            android:layout_marginTop="4dp"
+            android:textSize="14sp" />
 
+        <!-- Se rellena desde MainActivity con una fila (item_alarm.xml) por alarma. -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <CheckBox
-                android:id="@+id/day0"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="L"
-                android:textSize="12sp" />
-
-            <CheckBox
-                android:id="@+id/day1"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="M"
-                android:textSize="12sp" />
-
-            <CheckBox
-                android:id="@+id/day2"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="X"
-                android:textSize="12sp" />
-
-            <CheckBox
-                android:id="@+id/day3"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="J"
-                android:textSize="12sp" />
-
-            <CheckBox
-                android:id="@+id/day4"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="V"
-                android:textSize="12sp" />
-
-            <CheckBox
-                android:id="@+id/day5"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="S"
-                android:textSize="12sp" />
-
-            <CheckBox
-                android:id="@+id/day6"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="D"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-        <Switch
-            android:id="@+id/switchEnabled"
+            android:id="@+id/alarmList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Alarma activada" />
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="12dp"
+            android:text="No hay alarmas. Pulsa «Añadir alarma»."
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnAddAlarm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Añadir alarma" />
 
         <TextView
             android:layout_width="wrap_content"

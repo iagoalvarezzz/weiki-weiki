@@ -16,10 +16,16 @@ object AlarmScheduler {
     const val RC_RESUME = 4
     private const val TAG = "WakeTag"
 
-    private fun fire(c: Context, requestCode: Int, reschedule: Boolean): PendingIntent {
+    private fun fire(
+        c: Context,
+        requestCode: Int,
+        reschedule: Boolean,
+        alarmIds: IntArray = IntArray(0),
+    ): PendingIntent {
         val i = Intent(c, AlarmReceiver::class.java)
             .setAction(AlarmReceiver.ACTION_FIRE)
             .putExtra(AlarmReceiver.EXTRA_RESCHEDULE, reschedule)
+            .putExtra(AlarmReceiver.EXTRA_ALARM_IDS, alarmIds)
             // La reanudación solo debe sonar si la alarma sigue sin apagar cuando se dispara.
             .putExtra(AlarmReceiver.EXTRA_ONLY_IF_RINGING, requestCode == RC_RESUME)
         return PendingIntent.getBroadcast(
@@ -42,13 +48,12 @@ object AlarmScheduler {
         if (Build.VERSION.SDK_INT >= 31) alarmManager(c).canScheduleExactAlarms() else true
 
     /**
-     * Próximo disparo según las preferencias, o null si la alarma está desactivada o sin días.
+     * Próximo disparo entre las alarmas activas, o null si no hay ninguna.
      * [minAheadMs] evita reprogramar la misma ocurrencia que acaba de sonar.
      */
-    fun nextTrigger(c: Context, minAheadMs: Long = 0L): Long? {
-        if (!Prefs.enabled(c)) return null
+    fun nextTrigger(c: Context, minAheadMs: Long = 0L): AlarmPlan.Next? {
         val from = ZonedDateTime.now().plus(Duration.ofMillis(minAheadMs))
-        return NextTrigger.compute(Prefs.hour(c), Prefs.minute(c), Prefs.days(c), from)
+        return AlarmPlan.next(Prefs.alarms(c), from)
     }
 
     /** setAlarmClock está exenta de Doze. Si falta el permiso de alarma exacta, cae a una alarma inexacta. */
@@ -62,16 +67,18 @@ object AlarmScheduler {
         }
     }
 
-    /** Programa (o cancela) la alarma regular. */
+    /**
+     * Programa la más próxima de las alarmas activas (o cancela si no queda ninguna).
+     * Basta con una alarma del sistema: al sonar, AlarmReceiver programa la siguiente.
+     */
     fun scheduleFromPrefs(c: Context, minAheadMs: Long = 0L): Long? {
-        val trigger = nextTrigger(c, minAheadMs)
-        val pi = fire(c, RC_ALARM, true)
-        if (trigger == null) {
-            alarmManager(c).cancel(pi)
+        val next = nextTrigger(c, minAheadMs)
+        if (next == null) {
+            alarmManager(c).cancel(fire(c, RC_ALARM, true))
             return null
         }
-        setClock(c, trigger, pi)
-        return trigger
+        setClock(c, next.trigger, fire(c, RC_ALARM, true, next.ids.toIntArray()))
+        return next.trigger
     }
 
     /** Cancela una reanudación pendiente (se llama al apagar la alarma con el QR). */
