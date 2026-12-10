@@ -2,14 +2,56 @@ package com.getulio.waketag
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.UserManager
 
-/** Estado persistente. commit() síncrono: el estado "sonando" debe sobrevivir a una muerte del proceso. */
+/**
+ * Estado persistente. commit() síncrono: el estado "sonando" debe sobrevivir a una muerte del proceso.
+ *
+ * Vive en el almacenamiento protegido por dispositivo (Direct Boot): se puede leer nada más
+ * encender el móvil, antes de meter el PIN. Así la alarma puede volver a sonar en la pantalla
+ * de bloqueo tras un reinicio.
+ */
 object Prefs {
     const val MAX_MUTES = 3
     const val MUTE_MS = 30_000L
+    private const val NAME = "waketag"
+    private const val KEY_DE_READY = "deReady"
 
-    private fun sp(c: Context): SharedPreferences =
-        c.applicationContext.getSharedPreferences("waketag", Context.MODE_PRIVATE)
+    @Volatile
+    private var migrationChecked = false
+
+    private fun sp(c: Context): SharedPreferences {
+        val app = c.applicationContext
+        val de = app.createDeviceProtectedStorageContext()
+        if (!migrationChecked) {
+            // Las versiones anteriores guardaban los datos en el almacenamiento normal, que solo se
+            // puede leer tras desbloquear. Se mueven una vez, en cuanto el móvil está desbloqueado.
+            val um = app.getSystemService(Context.USER_SERVICE) as UserManager
+            if (um.isUserUnlocked) {
+                de.moveSharedPreferencesFrom(app, NAME)
+                de.getSharedPreferences(NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_DE_READY, true).commit()
+                migrationChecked = true
+            }
+        }
+        return de.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+    }
+
+    /**
+     * true si los datos ya están en el almacenamiento accesible antes del desbloqueo.
+     * Justo después de actualizar desde una versión antigua, y sin haber desbloqueado aún,
+     * es false: entonces no se toca nada hasta el desbloqueo.
+     */
+    fun readyBeforeUnlock(c: Context): Boolean = sp(c).getBoolean(KEY_DE_READY, false)
+
+    /** Hora (epoch ms) y alarmas de la última programación; 0 si no hay ninguna pendiente. */
+    fun scheduledTrigger(c: Context): Long = sp(c).getLong("scheduledTrigger", 0L)
+
+    fun scheduledIds(c: Context): IntArray =
+        sp(c).getString("scheduledIds", "").orEmpty().split(',').mapNotNull { it.toIntOrNull() }.toIntArray()
+
+    fun setScheduled(c: Context, trigger: Long, ids: List<Int>) {
+        sp(c).edit().putLong("scheduledTrigger", trigger).putString("scheduledIds", ids.joinToString(",")).commit()
+    }
 
     /**
      * Lista de alarmas. La primera vez que se lee, convierte la alarma única de la versión

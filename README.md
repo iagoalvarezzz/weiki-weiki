@@ -26,7 +26,9 @@ Si renombras el repo, la URL cambia con él (GitHub redirige la antigua).
 - Volumen de alarma forzado al máximo cada 2 s. Los botones de volumen no la bajan.
 - Atrás no hace nada. Inicio no se puede bloquear (hasta la fase 2), pero la alarma sigue sonando aunque salgas de la pantalla.
 - "Silenciar 30 s": pausa el sonido 30 s y vuelve a sonar sola. Máximo 3 por alarma (`Prefs.MAX_MUTES`, `Prefs.MUTE_MS`).
-- Si el móvil se reinicia con la alarma sin apagar, vuelve a sonar al arrancar (tras desbloquear el PIN).
+- Apagar el móvil no sirve para librarse:
+  - Si se apaga con la alarma sonando, vuelve a sonar unos segundos después de encenderlo, ya en la pantalla de bloqueo y antes de meter el PIN (Direct Boot).
+  - Si se apaga antes de la hora y se enciende después, la alarma que tocaba suena nada más arrancar (si no han pasado más de 6 horas: `BootPlan.MISSED_WINDOW_MS`).
 - Si el servicio muere o quitas la app de recientes con la alarma sonando, se pide un relanzamiento a los 1,5 s.
 - Salvaguarda: si no hay QR guardado, la alarma no puede activarse. Si aun así sonara sin QR, aparece un botón para apagarla.
 
@@ -56,8 +58,9 @@ La sección Permisos de Ajustes indica qué falta (✓ / ✗).
 ## Límites conocidos (fase 1)
 
 - **Forzar cierre** (Ajustes, Apps, Forzar detención) detiene el servicio y cancela las alarmas futuras. La alarma queda "pendiente": al abrir la app vuelve a sonar. Se evita del todo en la fase 2 (modo kiosco).
-- **Apagado del móvil**: no se bloquea en la fase 1. Tras reiniciar y desbloquear, la alarma vuelve a sonar. Un reinicio forzado por hardware, la batería agotada o el modo recovery quedan fuera del control de cualquier app.
-- **Reinicio con PIN**: la app no puede sonar hasta que desbloquees el móvil (no usa Direct Boot todavía).
+- **Apagado del móvil**: no se puede impedir en la fase 1 (hace falta el modo kiosco). Mientras está apagado y arrancando (unos 30-60 s) no suena; al encender, vuelve a sonar. Si el móvil sigue apagado, se queda sin batería o entra en modo recovery, ninguna app puede hacer nada.
+- **Primer arranque tras actualizar desde una versión anterior a la de Direct Boot**: la primera vez que se reinicia sin haber abierto la app desde la actualización, espera al desbloqueo (los datos aún están en el almacenamiento cifrado). Abrir la app una vez lo resuelve.
+- **MIUI/HyperOS**: sin *Inicio automático* activado, el sistema puede no avisar a la app de que el móvil se ha encendido.
 - **Si pierdes el QR**: la alarma no se apaga. Guarda una copia del QR (mismo texto, vuelve a generarlo) en otro sitio. Salida de emergencia desde el PC con la depuración USB activa (borra los datos de la app y cancela sus alarmas; tendrás que volver a configurarla):
 
       adb shell pm clear com.getulio.waketag
@@ -73,4 +76,4 @@ Tipografía Inter (Rasmus Andersson y colaboradores), con licencia SIL Open Font
 ## Siguiente
 
 - NFC como alternativa al QR (lectura por UID de la etiqueta, mismo flujo de apagado).
-- Fase 2: device owner + lock task para quitar el menú de apagado, Direct Boot y bloqueo de Ajustes.
+- Fase 2: device owner + lock task para quitar el menú de apagado y bloquear Ajustes.

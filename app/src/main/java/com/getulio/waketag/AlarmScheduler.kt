@@ -75,11 +75,22 @@ object AlarmScheduler {
         val next = nextTrigger(c, minAheadMs)
         NextAlarmNotification.update(c, next)
         if (next == null) {
+            Prefs.setScheduled(c, 0L, emptyList())
             alarmManager(c).cancel(fire(c, RC_ALARM, true))
             return null
         }
+        // Se guarda para saber, al encender el móvil, si esta alarma tocaba mientras estaba apagado.
+        Prefs.setScheduled(c, next.trigger, next.ids)
         setClock(c, next.trigger, fire(c, RC_ALARM, true, next.ids.toIntArray()))
         return next.trigger
+    }
+
+    /**
+     * Dispara ya una alarma que tocaba mientras el móvil estaba apagado. Usa el mismo camino que
+     * una alarma normal: al sonar desactiva las de una vez y programa la siguiente.
+     */
+    fun fireMissed(c: Context, ids: IntArray, delayMs: Long) {
+        setClock(c, System.currentTimeMillis() + delayMs, fire(c, RC_ALARM, true, ids))
     }
 
     /** Cancela una reanudación pendiente (se llama al apagar la alarma con el QR). */
