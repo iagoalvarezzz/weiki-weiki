@@ -1,18 +1,19 @@
-# WakeTag (fase 1)
+# weiki-weiki (fase 1)
 
-Se llama WakeTag porque el apagado va ligado a una etiqueta física: hoy un QR y, más adelante, también NFC.
+El despertador que te saca de la cama: solo se apaga leyendo una etiqueta física que pegas lejos (hoy un QR; más adelante, también NFC).
 
-Alarma para Android que solo se apaga leyendo un QR que tú pegas lejos de la cama (el baño).
+Por dentro la app sigue identificándose como `com.getulio.waketag` (su nombre anterior): cambiar ese identificador obligaría a desinstalarla y perder alarmas y QR.
+
 Incluye "Silenciar 30 s" con un máximo de 3 usos por alarma.
 
-Estado: compila con Gradle 8.7 / AGP 8.5.2 / JDK 17 sin errores (Android Lint: 0 errores) y las 10 pruebas de `NextTriggerTest` pasan. **Aún no se ha probado en un móvil.** Si algo falla, pásame el log (`adb logcat -s WakeTag`).
+Estado: compila con Gradle 8.7 / AGP 8.5.2 / JDK 17 sin errores (Android Lint: 0 errores) y las pruebas unitarias (`app/src/test`) pasan. **Aún no se ha probado en un móvil.** Si algo falla, pásame el log (`adb logcat -s WakeTag`).
 
 ## Instalar en el móvil
 
 Cada push a `main` compila el APK y lo publica como Release:
 
 1. En el navegador del móvil, con la sesión de GitHub iniciada (el repo es privado), abre `https://github.com/iagoalvarezzz/qralarm/releases/latest` (o la sección **Releases** del repo).
-2. Descarga `waketag.apk` y ábrelo. La primera vez Android pedirá permitir "instalar apps desconocidas" para el navegador.
+2. Descarga `weiki-weiki.apk` y ábrelo. La primera vez Android pedirá permitir "instalar apps desconocidas" para el navegador.
 3. Para actualizar, repite lo mismo: se instala encima y conserva la configuración. Todas las versiones van firmadas con la misma clave (`app/signing/waketag.keystore`) y el número de versión sube en cada build.
 
 Si renombras el repo, la URL cambia con él (GitHub redirige la antigua).
@@ -21,6 +22,7 @@ Si renombras el repo, la URL cambia con él (GitHub redirige la antigua).
 
 - Varias alarmas, como en el reloj del móvil: cada una con su hora, sus días y un interruptor para activarla o desactivarla. Sin días marcados suena una sola vez y se desactiva sola. Pulsa una alarma para cambiarla o eliminarla. Usa `setAlarmClock`, exenta de Doze.
 - Al sonar: servicio en primer plano + pantalla sobre el bloqueo con la cámara. Solo se apaga leyendo el QR guardado.
+- Notificación fija mientras haya una alarma activada: dice para cuándo es y lleva una cuenta atrás que actualiza el sistema. En Android 14+ se puede deslizar, pero vuelve a aparecer.
 - Volumen de alarma forzado al máximo cada 2 s. Los botones de volumen no la bajan.
 - Atrás no hace nada. Inicio no se puede bloquear (hasta la fase 2), pero la alarma sigue sonando aunque salgas de la pantalla.
 - "Silenciar 30 s": pausa el sonido 30 s y vuelve a sonar sola. Máximo 3 por alarma (`Prefs.MAX_MUTES`, `Prefs.MUTE_MS`).
@@ -30,7 +32,7 @@ Si renombras el repo, la URL cambia con él (GitHub redirige la antigua).
 
 ## Compilar
 
-**GitHub Actions:** `.github/workflows/build.yml` pasa las pruebas, compila y, desde `main`, publica la Release. El APK también queda como artefacto `waketag-apk` en la ejecución.
+**GitHub Actions:** `.github/workflows/build.yml` pasa las pruebas, compila y, desde `main`, publica la Release. El APK también queda como artefacto `weiki-weiki-apk` en la ejecución.
 
 **Android Studio:** abre la carpeta, espera al sync de Gradle y pulsa Run con el móvil conectado (depuración USB).
 

@@ -81,7 +81,7 @@ class RingActivity : Activity() {
         btnTorch.setOnClickListener {
             torchOn = !torchOn
             if (torchOn) barcodeView.setTorchOn() else barcodeView.setTorchOff()
-            btnTorch.text = if (torchOn) "Apagar linterna" else "Linterna"
+            btnTorch.text = if (torchOn) "🔦 Apagar" else "🔦 Luz"
         }
 
         btnMute.setOnClickListener {
@@ -175,10 +175,10 @@ class RingActivity : Activity() {
         val left = Prefs.MAX_MUTES - Prefs.muteUsed(this)
         if (until > now) {
             btnMute.isEnabled = false
-            btnMute.text = "Silenciada: ${(until - now + 999L) / 1000L} s"
+            btnMute.text = "🤫 Silenciada: ${(until - now + 999L) / 1000L} s"
         } else {
             btnMute.isEnabled = left > 0
-            btnMute.text = "Silenciar 30 s (quedan $left)"
+            btnMute.text = "🤫 Silenciar 30 s ($left)"
         }
         val noSecret = Prefs.secret(this).isBlank()
         val camera = hasCamera()

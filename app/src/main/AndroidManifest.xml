@@ -22,7 +22,7 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="WakeTag"
+        android:label="weiki-weiki"
         android:theme="@style/AppTheme">
 
         <activity

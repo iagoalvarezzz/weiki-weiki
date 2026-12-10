@@ -275,8 +275,9 @@ class AlarmService : Service() {
         val text = if (isMuted()) "Silenciada unos segundos. Escanea el QR para apagarla."
         else "Escanea el QR para apagarla."
         return Notification.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Alarma sonando")
+            .setSmallIcon(R.drawable.ic_stat_alarm)
+            .setColor(getColor(R.color.pink))
+            .setContentTitle("¡Arriba! La alarma está sonando")
             .setContentText(text)
             .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)

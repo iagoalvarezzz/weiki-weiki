@@ -1,0 +1,56 @@
+package com.getulio.waketag
+
+import java.time.Instant
+import java.time.ZonedDateTime
+
+/**
+ * Textos de las alarmas para la lista y la notificación. Sin APIs de Android ni de Locale,
+ * para que salgan igual en cualquier móvil y se puedan probar en el ordenador.
+ */
+object AlarmText {
+    private val DAY_LETTERS = listOf("L", "M", "X", "J", "V", "S", "D")
+    private val DAY_SHORT = listOf("lun", "mar", "mié", "jue", "vie", "sáb", "dom")
+    private val MONTH_SHORT = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+
+    fun hhmm(hour: Int, minute: Int): String = "%02d:%02d".format(hour, minute)
+
+    /** "hoy a las 07:00", "mañana a las 07:00" o "el sáb 12 dic a las 07:00". */
+    fun whenText(trigger: Long, now: ZonedDateTime): String {
+        val t = Instant.ofEpochMilli(trigger).atZone(now.zone)
+        val time = hhmm(t.hour, t.minute)
+        val days = java.time.temporal.ChronoUnit.DAYS.between(now.toLocalDate(), t.toLocalDate())
+        return when (days) {
+            0L -> "hoy a las $time"
+            1L -> "mañana a las $time"
+            else -> "el ${DAY_SHORT[t.dayOfWeek.value - 1]} ${t.dayOfMonth} ${MONTH_SHORT[t.monthValue - 1]} a las $time"
+        }
+    }
+
+    /** Tiempo restante redondeado hacia arriba al minuto: "45 min", "8 h", "8 h 15 min". */
+    fun until(ms: Long): String {
+        val totalMin = (maxOf(ms, 0L) + 59_999L) / 60_000L
+        val h = totalMin / 60
+        val m = totalMin % 60
+        return when {
+            h == 0L -> "$m min"
+            m == 0L -> "$h h"
+            else -> "$h h $m min"
+        }
+    }
+
+    /** Resumen de los días: "Lunes a viernes", "L X V", "Una vez · mañana"... */
+    fun days(alarm: AlarmSpec, now: ZonedDateTime): String = when {
+        alarm.oneShot -> {
+            val next = if (alarm.enabled) alarm.nextTrigger(now) else null
+            if (next == null) "Una vez"
+            else {
+                val day = Instant.ofEpochMilli(next).atZone(now.zone).toLocalDate()
+                if (day == now.toLocalDate()) "Una vez · hoy" else "Una vez · mañana"
+            }
+        }
+        alarm.days == AlarmSpec.ALL_DAYS -> "Todos los días"
+        alarm.days == AlarmSpec.WEEKDAYS -> "Lunes a viernes"
+        alarm.days == AlarmSpec.WEEKEND -> "Fines de semana"
+        else -> DAY_LETTERS.filterIndexed { i, _ -> ((alarm.days shr i) and 1) == 1 }.joinToString(" ")
+    }
+}

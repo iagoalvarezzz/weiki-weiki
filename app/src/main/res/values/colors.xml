@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#1F3A5F</color>
+    <!-- Paleta de weiki-weiki: fondo morado muy oscuro y acentos neón. -->
+    <color name="ink">#2B0A57</color>
+    <color name="night">#1A0B2E</color>
+    <color name="card">#2E1650</color>
+    <color name="card_stroke">#4A2A80</color>
+    <color name="pink">#FF2E93</color>
+    <color name="yellow">#FFE600</color>
+    <color name="cyan">#00E5FF</color>
+    <color name="lime">#B6FF00</color>
+    <color name="purple">#7B2FF7</color>
+    <color name="text">#FFFFFF</color>
+    <color name="text_soft">#C9B8F0</color>
 </resources>

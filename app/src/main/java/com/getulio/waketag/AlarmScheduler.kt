@@ -73,6 +73,7 @@ object AlarmScheduler {
      */
     fun scheduleFromPrefs(c: Context, minAheadMs: Long = 0L): Long? {
         val next = nextTrigger(c, minAheadMs)
+        NextAlarmNotification.update(c, next)
         if (next == null) {
             alarmManager(c).cancel(fire(c, RC_ALARM, true))
             return null

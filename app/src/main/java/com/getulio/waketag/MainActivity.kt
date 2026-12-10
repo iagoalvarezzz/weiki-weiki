@@ -7,9 +7,13 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.LayoutInflater
@@ -25,13 +29,8 @@ import android.widget.TimePicker
 import android.widget.Toast
 import com.google.zxing.BarcodeFormat
 import com.journeyapps.barcodescanner.BarcodeEncoder
-import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalTime
-import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import java.util.UUID
 
 class MainActivity : Activity() {
@@ -39,9 +38,17 @@ class MainActivity : Activity() {
     private lateinit var alarmList: LinearLayout
     private lateinit var tvEmpty: TextView
     private lateinit var tvNext: TextView
+    private lateinit var tvNextIn: TextView
     private lateinit var etSecret: EditText
     private lateinit var imgQr: ImageView
     private lateinit var tvStatus: TextView
+    private val handler = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            refreshStatus()
+            handler.postDelayed(this, 30_000L)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,12 +57,14 @@ class MainActivity : Activity() {
         alarmList = findViewById(R.id.alarmList)
         tvEmpty = findViewById(R.id.tvEmpty)
         tvNext = findViewById(R.id.tvNext)
+        tvNextIn = findViewById(R.id.tvNextIn)
+        paintTitle(findViewById(R.id.tvTitle))
         etSecret = findViewById(R.id.etSecret)
         imgQr = findViewById(R.id.imgQr)
         tvStatus = findViewById(R.id.tvStatus)
 
         val saved = Prefs.secret(this)
-        etSecret.setText(if (saved.isNotBlank()) saved else "WAKETAG-" + UUID.randomUUID().toString().take(8))
+        etSecret.setText(if (saved.isNotBlank()) saved else "WEIKI-" + UUID.randomUUID().toString().take(8))
         if (saved.isNotBlank()) showQr(saved)
 
         findViewById<Button>(R.id.btnAddAlarm).setOnClickListener { editAlarm(null) }
@@ -129,7 +138,13 @@ class MainActivity : Activity() {
             return
         }
         renderAlarms()
-        refreshStatus()
+        handler.removeCallbacks(tick)
+        handler.post(tick)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        handler.removeCallbacks(tick)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -144,14 +159,16 @@ class MainActivity : Activity() {
         alarmList.removeAllViews()
         tvEmpty.visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE
         val inflater = LayoutInflater.from(this)
-        for (alarm in alarms) {
+        val now = ZonedDateTime.now()
+        for ((index, alarm) in alarms.withIndex()) {
             val row = inflater.inflate(R.layout.item_alarm, alarmList, false)
             val tvTime = row.findViewById<TextView>(R.id.tvTime)
             val tvDays = row.findViewById<TextView>(R.id.tvDays)
             val sw = row.findViewById<Switch>(R.id.swEnabled)
-            tvTime.text = String.format(Locale.ROOT, "%02d:%02d", alarm.hour, alarm.minute)
-            tvTime.alpha = if (alarm.enabled) 1f else 0.4f
-            tvDays.text = daysText(alarm)
+            tvTime.text = AlarmText.hhmm(alarm.hour, alarm.minute)
+            tvTime.setTextColor(getColor(TIME_COLORS[index % TIME_COLORS.size]))
+            row.alpha = if (alarm.enabled) 1f else 0.45f
+            tvDays.text = AlarmText.days(alarm, now)
             sw.isChecked = alarm.enabled
             sw.setOnCheckedChangeListener { button, checked ->
                 if (checked && !canEnable()) {
@@ -209,7 +226,7 @@ class MainActivity : Activity() {
         reschedule()
         if (alarm.enabled) {
             val from = ZonedDateTime.now()
-            alarm.nextTrigger(from)?.let { toast("Sonará dentro de ${untilText(it - from.toInstant().toEpochMilli())}") }
+            alarm.nextTrigger(from)?.let { toast("Sonará dentro de ${AlarmText.until(it - from.toInstant().toEpochMilli())} ⏰") }
         }
     }
 
@@ -226,30 +243,15 @@ class MainActivity : Activity() {
         return true
     }
 
-    private fun daysText(alarm: AlarmSpec): String = when {
-        alarm.oneShot -> {
-            if (!alarm.enabled) "Una vez"
-            else {
-                val next = alarm.nextTrigger(ZonedDateTime.now())
-                val today = next != null &&
-                    Instant.ofEpochMilli(next).atZone(ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
-                if (today) "Una vez · hoy" else "Una vez · mañana"
-            }
-        }
-        alarm.days == AlarmSpec.ALL_DAYS -> "Todos los días"
-        alarm.days == AlarmSpec.WEEKDAYS -> "Lunes a viernes"
-        alarm.days == AlarmSpec.WEEKEND -> "Fines de semana"
-        else -> DAY_LETTERS.filterIndexed { i, _ -> ((alarm.days shr i) and 1) == 1 }.joinToString(" ")
-    }
-
-    private fun untilText(ms: Long): String {
-        val totalMin = (ms + 59_999L) / 60_000L
-        val h = totalMin / 60
-        val m = totalMin % 60
-        return when {
-            h == 0L -> "$m min"
-            m == 0L -> "$h h"
-            else -> "$h h $m min"
+    /** Título con degradado rosa, amarillo y cian. */
+    private fun paintTitle(tv: TextView) {
+        tv.post {
+            tv.paint.shader = LinearGradient(
+                0f, 0f, tv.width.toFloat(), 0f,
+                intArrayOf(getColor(R.color.pink), getColor(R.color.yellow), getColor(R.color.cyan)),
+                null, Shader.TileMode.CLAMP
+            )
+            tv.invalidate()
         }
     }
 
@@ -272,11 +274,14 @@ class MainActivity : Activity() {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
 
         val next = AlarmScheduler.nextTrigger(this)?.trigger
-        val nextText = if (next == null) "ninguna activada" else
-            Instant.ofEpochMilli(next).atZone(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.forLanguageTag("es-ES"))) +
-                " (dentro de ${untilText(next - System.currentTimeMillis())})"
-        tvNext.text = "Próxima: $nextText"
+        if (next == null) {
+            tvNext.text = "Ninguna activada"
+            tvNextIn.text = "Activa una alarma o crea una nueva 👇"
+        } else {
+            val now = ZonedDateTime.now()
+            tvNext.text = AlarmText.whenText(next, now).replaceFirstChar { it.uppercase() }
+            tvNextIn.text = "Dentro de ${AlarmText.until(next - now.toInstant().toEpochMilli())}"
+        }
 
         val camera = hasCamera()
         val notifications = nm.areNotificationsEnabled()
@@ -285,7 +290,7 @@ class MainActivity : Activity() {
         val exact = AlarmScheduler.canScheduleExact(this)
 
         tvStatus.text = buildString {
-            appendLine("QR guardado: ${if (Prefs.secret(this@MainActivity).isBlank()) "NO" else "sí"}")
+            appendLine("QR guardado: ${okText(Prefs.secret(this@MainActivity).isNotBlank())}")
             appendLine("Cámara: ${okText(camera)}")
             appendLine("Alarmas exactas: ${okText(exact)}")
             appendLine("Notificaciones: ${okText(notifications)}")
@@ -297,7 +302,7 @@ class MainActivity : Activity() {
     private fun nm(): NotificationManager =
         getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-    private fun okText(ok: Boolean): String = if (ok) "OK" else "FALTA"
+    private fun okText(ok: Boolean): String = if (ok) "✅" else "❌ falta"
 
     private fun hasCamera(): Boolean =
         checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -308,6 +313,6 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQ_PERMS = 5
-        private val DAY_LETTERS = listOf("L", "M", "X", "J", "V", "S", "D")
+        private val TIME_COLORS = listOf(R.color.pink, R.color.cyan, R.color.yellow, R.color.lime)
     }
 }

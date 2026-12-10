@@ -23,22 +23,22 @@ jobs:
       - name: Compilar APK
         run: |
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk waketag.apk
+          cp app/build/outputs/apk/debug/app-debug.apk weiki-weiki.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: waketag-apk
-          path: waketag.apk
+          name: weiki-weiki-apk
+          path: weiki-weiki.apk
 
       # Solo desde main: cada build publica una Release nueva marcada como la última.
-      # En el móvil: github.com/<usuario>/<repo>/releases/latest -> waketag.apk
+      # En el móvil: github.com/<usuario>/<repo>/releases/latest -> weiki-weiki.apk
       - name: Publicar Release
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="0.1.${{ github.run_number }}"
-          gh release create "v$VERSION" waketag.apk \
-            --title "WakeTag $VERSION" \
+          gh release create "v$VERSION" weiki-weiki.apk \
+            --title "weiki-weiki $VERSION" \
             --notes "Commit ${GITHUB_SHA::7}: $(git log -1 --format=%s)" \
             --latest

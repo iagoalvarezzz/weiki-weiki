@@ -10,6 +10,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     companion object {
         const val ACTION_FIRE = "com.getulio.waketag.FIRE"
+        const val ACTION_REPOST = "com.getulio.waketag.REPOST_NEXT"
         const val EXTRA_RESCHEDULE = "reschedule"
         const val EXTRA_ONLY_IF_RINGING = "only_if_ringing"
         const val EXTRA_ALARM_IDS = "alarm_ids"
@@ -17,6 +18,11 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == ACTION_REPOST) {
+            // Se deslizó la notificación de la próxima alarma: se vuelve a poner.
+            AlarmScheduler.scheduleFromPrefs(context)
+            return
+        }
         if (intent.action != ACTION_FIRE) return
         if (intent.getBooleanExtra(EXTRA_ONLY_IF_RINGING, false) && !Prefs.ringing(context)) return
 
