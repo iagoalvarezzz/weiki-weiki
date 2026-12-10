@@ -22,7 +22,7 @@ Si renombras el repo, la URL cambia con él (GitHub redirige la antigua).
 
 - Varias alarmas, como en el reloj del móvil: cada una con su hora, sus días y un interruptor para activarla o desactivarla. Sin días marcados suena una sola vez y se desactiva sola. Pulsa una alarma para cambiarla o eliminarla. Usa `setAlarmClock`, exenta de Doze.
 - Al sonar: servicio en primer plano + pantalla sobre el bloqueo con la cámara. Solo se apaga leyendo el QR guardado.
-- Notificación fija mientras haya una alarma activada: dice para cuándo es y lleva una cuenta atrás que actualiza el sistema. En Android 14+ se puede deslizar, pero vuelve a aparecer.
+- Notificación fija mientras haya una alarma activada: «Hay una alarma para mañana a las 07:00» / «Quedan 8 horas y 15 minutos para que suene». El texto se pone al día cada minuto mientras la pantalla está encendida (con el móvil dormido no gasta nada). En Android 14+ se puede deslizar, pero vuelve a aparecer.
 - Volumen de alarma forzado al máximo cada 2 s. Los botones de volumen no la bajan.
 - Atrás no hace nada. Inicio no se puede bloquear (hasta la fase 2), pero la alarma sigue sonando aunque salgas de la pantalla.
 - "Silenciar 30 s": pausa el sonido 30 s y vuelve a sonar sola. Máximo 3 por alarma (`Prefs.MAX_MUTES`, `Prefs.MUTE_MS`).
@@ -42,16 +42,16 @@ Requisitos: JDK 17. Versiones: AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, compileSdk 
 
 ## Primer uso
 
-1. Abre la app, revisa el texto del QR (hay uno aleatorio por defecto) y pulsa **Guardar y mostrar QR**.
+1. Abre la app y entra en **Ajustes** (arriba a la derecha). Revisa el texto del QR (hay uno aleatorio por defecto) y pulsa **Guardar y mostrar QR**.
 2. Imprime ese QR (o haz una captura y la imprimes). Pégalo en el baño, en papel, no en otra pantalla.
-3. Pulsa **Conceder permisos** hasta que el panel de estado muestre OK en cámara, alarmas exactas, notificaciones y pantalla completa. La app no deja activar la alarma sin permiso de cámara.
+3. Pulsa **Conceder permisos** hasta que el panel de estado muestre OK en cámara, alarmas exactas, notificaciones y pantalla completa. La app no deja activar ninguna alarma sin QR y sin permiso de cámara. Si falta algo imprescindible, la pantalla principal muestra un aviso que lleva a Ajustes.
 4. Pulsa **Batería sin restricciones** y concede la exención.
-5. En **Ajustes de la app** (MIUI/HyperOS): activa *Inicio automático*, *Mostrar en pantalla de bloqueo* y *Ventanas emergentes en segundo plano*. Sin esto, la pantalla del QR puede no aparecer sobre el bloqueo (el sonido sí suena siempre).
+5. En **Ajustes del sistema** (MIUI/HyperOS): activa *Inicio automático*, *Mostrar en pantalla de bloqueo* y *Ventanas emergentes en segundo plano*. Sin esto, la pantalla del QR puede no aparecer sobre el bloqueo (el sonido sí suena siempre).
 6. Bloquea la app en Recientes (mantén pulsada su tarjeta y elige el candado).
 7. Pulsa **+ Añadir alarma**, elige la hora (y los días si quieres que se repita) y pulsa **Guardar**. Queda activada; el interruptor de cada alarma la activa o desactiva.
-8. Pulsa **Probar alarma en 10 s**, bloquea la pantalla y comprueba: suena, aparece la cámara, el QR incorrecto no apaga, el correcto sí, el silencio de 30 s funciona.
+8. En Ajustes, pulsa **Probar alarma en 10 s**, bloquea la pantalla y comprueba: suena, aparece la cámara, el QR incorrecto no apaga, el correcto sí, el silencio de 30 s funciona.
 
-El panel de estado de la pantalla principal indica qué permisos faltan.
+La sección Permisos de Ajustes indica qué falta (✓ / ✗).
 
 ## Límites conocidos (fase 1)
 
@@ -65,6 +65,10 @@ El panel de estado de la pantalla principal indica qué permisos faltan.
 - Si Android o MIUI deniegan arrancar el servicio en segundo plano, el sonido no arranca. El log está en `adb logcat -s WakeTag`.
 - Sin permiso de alarmas exactas, la app programa una alarma inexacta, que puede retrasarse y que Android 12+ puede no dejar sonar en segundo plano. Mantén ese permiso en OK.
 - Si el tono de alarma del sistema no se puede leer, suena un pitido incluido en la app (`res/raw/fallback_alarm.wav`).
+
+## Créditos
+
+Tipografía Inter (Rasmus Andersson y colaboradores), con licencia SIL Open Font License 1.1: `licenses/Inter-OFL.txt`.
 
 ## Siguiente
 

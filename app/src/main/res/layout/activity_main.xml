@@ -9,87 +9,80 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingTop="24dp"
-        android:paddingBottom="32dp">
+        android:paddingTop="20dp"
+        android:paddingBottom="36dp">
 
-        <!-- Cabecera. El degradado del título se aplica desde MainActivity. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:contentDescription="@null"
-                android:src="@mipmap/ic_launcher" />
-
-            <LinearLayout
+            <TextView
+                style="@style/Display"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                android:text="weiki-weiki"
+                android:textSize="38sp" />
 
-                <TextView
-                    android:id="@+id/tvTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="weiki-weiki"
-                    android:textColor="@color/pink"
-                    android:textSize="34sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="el despertador que te saca de la cama"
-                    android:textColor="@color/text_soft"
-                    android:textSize="14sp" />
-            </LinearLayout>
+            <Button
+                android:id="@+id/btnSettings"
+                style="@style/Pill.Outline"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="0dp"
+                android:minHeight="42dp"
+                android:paddingHorizontal="16dp"
+                android:text="Ajustes"
+                android:textSize="14sp" />
         </LinearLayout>
+
+        <!-- Solo aparece si falta algo imprescindible (QR, cámara, notificaciones...). -->
+        <TextView
+            android:id="@+id/tvWarning"
+            style="@style/Body"
+            android:layout_width="match_parent"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_round"
+            android:backgroundTint="@color/white"
+            android:fontFamily="@font/inter_bold"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:padding="18dp"
+            android:visibility="gone" />
 
         <!-- Próxima alarma -->
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_card_hot"
-            android:orientation="vertical"
-            android:padding="20dp">
+            style="@style/Card"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="@color/ink"
+            android:padding="24dp">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.1"
-                android:text="PRÓXIMA ALARMA"
-                android:textColor="@color/yellow"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                style="@style/Label"
+                android:text="Próxima alarma"
+                android:textColor="@color/yellow" />
 
             <TextView
-                android:id="@+id/tvNext"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/text"
-                android:textSize="26sp"
-                android:textStyle="bold" />
+                android:id="@+id/tvNextTime"
+                style="@style/Display"
+                android:layout_marginTop="8dp"
+                android:textColor="@color/white"
+                android:textSize="76sp" />
 
             <TextView
                 android:id="@+id/tvNextIn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/text"
-                android:textSize="16sp" />
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/inter_black"
+                android:textColor="@color/pink"
+                android:textSize="18sp" />
         </LinearLayout>
 
         <TextView
             style="@style/SectionTitle"
-            android:text="⏰ Alarmas" />
+            android:text="Alarmas" />
 
-        <!-- Se rellena desde MainActivity con una tarjeta (item_alarm.xml) por alarma. -->
+        <!-- Una tarjeta (item_alarm.xml) por alarma; se rellena desde MainActivity. -->
         <LinearLayout
             android:id="@+id/alarmList"
             android:layout_width="match_parent"
@@ -98,99 +91,15 @@
 
         <TextView
             android:id="@+id/tvEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingVertical="12dp"
-            android:text="No hay alarmas todavía. ¡Crea la primera!"
-            android:textColor="@color/text_soft"
+            style="@style/Body"
+            android:layout_marginTop="10dp"
+            android:text="Todavía no hay alarmas."
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnAddAlarm"
-            style="@style/PillButton"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/btn_pink"
-            android:text="+ Añadir alarma"
-            android:textColor="@color/text" />
-
-        <TextView
-            style="@style/SectionTitle"
-            android:text="🔳 Tu QR" />
-
-        <LinearLayout style="@style/Card">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:labelFor="@id/etSecret"
-                android:text="Texto del QR que apaga la alarma"
-                android:textColor="@color/text_soft" />
-
-            <EditText
-                android:id="@+id/etSecret"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:importantForAutofill="no"
-                android:inputType="text"
-                android:singleLine="true"
-                android:textColor="@color/text" />
-
-            <Button
-                android:id="@+id/btnSaveQr"
-                style="@style/PillButton"
-                android:background="@drawable/btn_cyan"
-                android:text="Guardar y mostrar QR" />
-
-            <ImageView
-                android:id="@+id/imgQr"
-                android:layout_width="240dp"
-                android:layout_height="240dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
-                android:background="@drawable/bg_qr"
-                android:contentDescription="QR de la alarma"
-                android:padding="10dp" />
-        </LinearLayout>
-
-        <TextView
-            style="@style/SectionTitle"
-            android:text="🛠️ Pruebas y permisos" />
-
-        <LinearLayout style="@style/Card">
-
-            <TextView
-                android:id="@+id/tvStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:lineSpacingExtra="4dp"
-                android:textColor="@color/text"
-                android:textSize="15sp" />
-
-            <Button
-                android:id="@+id/btnTest"
-                style="@style/PillButton"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/btn_yellow"
-                android:text="Probar alarma en 10 s" />
-
-            <Button
-                android:id="@+id/btnPerms"
-                style="@style/PillButton"
-                android:background="@drawable/btn_lime"
-                android:text="Conceder permisos" />
-
-            <Button
-                android:id="@+id/btnBattery"
-                style="@style/PillButton"
-                android:background="@drawable/btn_cyan"
-                android:text="Batería sin restricciones" />
-
-            <Button
-                android:id="@+id/btnAppSettings"
-                style="@style/PillButton"
-                android:background="@drawable/btn_purple"
-                android:text="Ajustes de la app (bloqueo, inicio automático)"
-                android:textColor="@color/text" />
-        </LinearLayout>
+            style="@style/Pill"
+            android:layout_marginTop="16dp"
+            android:text="+  Añadir alarma" />
     </LinearLayout>
 </ScrollView>

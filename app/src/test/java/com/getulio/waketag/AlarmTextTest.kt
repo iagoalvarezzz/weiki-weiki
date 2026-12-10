@@ -45,4 +45,31 @@ class AlarmTextTest {
         assertEquals("Una vez · mañana", AlarmText.days(AlarmSpec(1, 7, 0, 0, true), now))
         assertEquals("Una vez", AlarmText.days(AlarmSpec(1, 7, 0, 0, false), now))
     }
+
+    @Test
+    fun tituloDeLaNotificacion() {
+        assertEquals("Hay una alarma para mañana a las 07:00", AlarmText.notificationTitle(at(8, 7, 0), now))
+        assertEquals("Hay una alarma para hoy a las 23:15", AlarmText.notificationTitle(at(7, 23, 15), now))
+    }
+
+    @Test
+    fun fraseDeTiempoRestante() {
+        val min = 60_000L
+        val hour = 60 * min
+        assertEquals("Quedan 8 horas y 15 minutos para que suene", AlarmText.remainingSentence(8 * hour + 15 * min))
+        assertEquals("Queda 1 hora y 5 minutos para que suene", AlarmText.remainingSentence(hour + 5 * min))
+        assertEquals("Quedan 2 horas para que suene", AlarmText.remainingSentence(2 * hour))
+        assertEquals("Queda 1 minuto para que suene", AlarmText.remainingSentence(20_000L))
+        assertEquals("Quedan 45 minutos para que suene", AlarmText.remainingSentence(44 * min + 1))
+        assertEquals("Quedan 2 días, 3 horas y 1 minuto para que suene",
+            AlarmText.remainingSentence(2 * 24 * hour + 3 * hour + min))
+        assertEquals("Está a punto de sonar", AlarmText.remainingSentence(0L))
+    }
+
+    @Test
+    fun palabraDelDia() {
+        assertEquals("hoy", AlarmText.dayWord(at(7, 23, 0), now))
+        assertEquals("mañana", AlarmText.dayWord(at(8, 7, 0), now))
+        assertEquals("sáb 12 dic", AlarmText.dayWord(at(12, 7, 0), now))
+    }
 }

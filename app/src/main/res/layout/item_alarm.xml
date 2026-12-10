@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Tarjeta de una alarma. MainActivity le pone el color de fondo y del texto. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="10dp"
-    android:background="@drawable/bg_card"
+    android:layout_marginTop="12dp"
+    android:background="@drawable/bg_round"
     android:foreground="?android:attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="20dp"
-    android:paddingVertical="14dp">
+    android:paddingStart="24dp"
+    android:paddingTop="18dp"
+    android:paddingEnd="18dp"
+    android:paddingBottom="20dp">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -16,20 +19,18 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- El color de la hora va rotando entre los colores de la paleta (MainActivity). -->
         <TextView
             android:id="@+id/tvTime"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-black"
-            android:textSize="42sp" />
+            style="@style/Display"
+            android:textSize="56sp" />
 
         <TextView
             android:id="@+id/tvDays"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text_soft"
-            android:textSize="15sp" />
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/inter_bold"
+            android:textSize="16sp" />
     </LinearLayout>
 
     <Switch
@@ -37,6 +38,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:contentDescription="Activar alarma"
-        android:scaleX="1.2"
-        android:scaleY="1.2" />
+        android:scaleX="1.25"
+        android:scaleY="1.25" />
 </LinearLayout>

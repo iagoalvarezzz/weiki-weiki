@@ -26,6 +26,42 @@ object AlarmText {
         }
     }
 
+    /** "hoy", "mañana" o "sáb 12 dic". */
+    fun dayWord(trigger: Long, now: ZonedDateTime): String {
+        val t = Instant.ofEpochMilli(trigger).atZone(now.zone)
+        return when (java.time.temporal.ChronoUnit.DAYS.between(now.toLocalDate(), t.toLocalDate())) {
+            0L -> "hoy"
+            1L -> "mañana"
+            else -> "${DAY_SHORT[t.dayOfWeek.value - 1]} ${t.dayOfMonth} ${MONTH_SHORT[t.monthValue - 1]}"
+        }
+    }
+
+    /** Título de la notificación: "Hay una alarma para mañana a las 07:00". */
+    fun notificationTitle(trigger: Long, now: ZonedDateTime): String =
+        "Hay una alarma para ${whenText(trigger, now)}"
+
+    /**
+     * Texto de la notificación: "Quedan 8 horas y 15 minutos para que suene".
+     * Redondea hacia arriba al minuto, igual que [until].
+     */
+    fun remainingSentence(ms: Long): String {
+        if (ms <= 0L) return "Está a punto de sonar"
+        val totalMin = (ms + 59_999L) / 60_000L
+        val d = totalMin / 1440
+        val h = (totalMin % 1440) / 60
+        val m = totalMin % 60
+        val parts = buildList {
+            if (d > 0) add(plural(d, "día", "días"))
+            if (h > 0) add(plural(h, "hora", "horas"))
+            if (m > 0) add(plural(m, "minuto", "minutos"))
+        }
+        val joined = if (parts.size == 1) parts[0] else parts.dropLast(1).joinToString(", ") + " y " + parts.last()
+        val first = if (d > 0) d else if (h > 0) h else m
+        return "${if (first == 1L) "Queda" else "Quedan"} $joined para que suene"
+    }
+
+    private fun plural(n: Long, one: String, many: String) = "$n ${if (n == 1L) one else many}"
+
     /** Tiempo restante redondeado hacia arriba al minuto: "45 min", "8 h", "8 h 15 min". */
     fun until(ms: Long): String {
         val totalMin = (maxOf(ms, 0L) + 59_999L) / 60_000L

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="36dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnBack"
+                style="@style/Pill.Outline"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="0dp"
+                android:minHeight="42dp"
+                android:paddingHorizontal="16dp"
+                android:text="← Volver"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/Display"
+                android:layout_marginStart="14dp"
+                android:text="Ajustes"
+                android:textSize="34sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Tu QR" />
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/Body"
+                android:labelFor="@id/etSecret"
+                android:text="Texto que lleva el QR que apaga la alarma" />
+
+            <EditText
+                android:id="@+id/etSecret"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_bold"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textSize="18sp" />
+
+            <Button
+                android:id="@+id/btnSaveQr"
+                style="@style/Pill"
+                android:text="Guardar y mostrar QR" />
+
+            <ImageView
+                android:id="@+id/imgQr"
+                android:layout_width="240dp"
+                android:layout_height="240dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:contentDescription="QR de la alarma" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Probar" />
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/Body"
+                android:text="Suena a los 10 segundos. Bloquea la pantalla y apágala con el QR para comprobar que todo funciona." />
+
+            <Button
+                android:id="@+id/btnTest"
+                style="@style/Pill"
+                android:text="Probar alarma en 10 s" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Permisos" />
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                android:id="@+id/tvStatus"
+                style="@style/Body"
+                android:layout_width="match_parent"
+                android:lineSpacingExtra="6dp" />
+
+            <Button
+                android:id="@+id/btnPerms"
+                style="@style/Pill"
+                android:layout_marginTop="16dp"
+                android:text="Conceder permisos" />
+
+            <Button
+                android:id="@+id/btnBattery"
+                style="@style/Pill.Outline"
+                android:text="Batería sin restricciones" />
+
+            <Button
+                android:id="@+id/btnAppSettings"
+                style="@style/Pill.Outline"
+                android:text="Ajustes del sistema" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

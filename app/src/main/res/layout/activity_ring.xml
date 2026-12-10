@@ -2,35 +2,31 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_ring"
+    android:background="@color/pink"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="20dp">
 
     <TextView
+        style="@style/Display"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:fontFamily="sans-serif-black"
-        android:gravity="center"
-        android:text="¡ARRIBA! ⏰"
-        android:textColor="@color/yellow"
-        android:textSize="40sp" />
+        android:layout_marginTop="12dp"
+        android:text="¡ARRIBA!"
+        android:textSize="64sp" />
 
     <TextView
         android:id="@+id/tvRingStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="center"
-        android:textColor="@color/text"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/inter_black"
+        android:textColor="@color/ink"
+        android:textSize="19sp" />
 
     <com.journeyapps.barcodescanner.DecoratedBarcodeView
         android:id="@+id/barcodeView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="16dp"
         android:layout_weight="1" />
 
     <LinearLayout
@@ -40,37 +36,33 @@
 
         <Button
             android:id="@+id/btnTorch"
-            style="@style/PillButton"
+            style="@style/Pill.White"
             android:layout_width="0dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="10dp"
             android:layout_weight="1"
-            android:background="@drawable/btn_yellow"
             android:maxLines="1"
             android:paddingHorizontal="8dp"
-            android:text="🔦 Luz" />
+            android:text="Luz" />
 
         <Button
             android:id="@+id/btnMute"
-            style="@style/PillButton"
+            style="@style/Pill"
             android:layout_width="0dp"
             android:layout_weight="2"
-            android:background="@drawable/btn_cyan"
             android:maxLines="1"
             android:paddingHorizontal="8dp"
-            android:text="🤫 Silenciar 30 s (3)" />
+            android:text="Silenciar 30 s (3)" />
     </LinearLayout>
 
     <Button
         android:id="@+id/btnCameraPerm"
-        style="@style/PillButton"
-        android:background="@drawable/btn_lime"
+        style="@style/Pill.White"
         android:text="Dar permiso de cámara"
         android:visibility="gone" />
 
     <Button
         android:id="@+id/btnManualOff"
-        style="@style/PillButton"
-        android:background="@drawable/btn_yellow"
+        style="@style/Pill.White"
         android:text="Apagar (no hay QR configurado)"
         android:visibility="gone" />
 </LinearLayout>
