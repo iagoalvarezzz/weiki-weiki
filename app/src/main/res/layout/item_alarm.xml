@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tarjeta de una alarma. MainActivity le pone el color de fondo y del texto. -->
+<!-- Tarjeta de una alarma. MainActivity la pone negra maciza (activada) o solo con borde (desactivada). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -9,9 +9,9 @@
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="24dp"
-    android:paddingTop="18dp"
+    android:paddingTop="20dp"
     android:paddingEnd="18dp"
-    android:paddingBottom="20dp">
+    android:paddingBottom="22dp">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -22,22 +22,32 @@
         <TextView
             android:id="@+id/tvTime"
             style="@style/Display"
-            android:textSize="56sp" />
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:autoSizeMaxTextSize="60sp"
+            android:autoSizeMinTextSize="24sp"
+            android:autoSizeStepGranularity="2sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center_vertical"
+            android:textSize="48sp" />
 
         <TextView
             android:id="@+id/tvDays"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:fontFamily="@font/inter_bold"
-            android:textSize="16sp" />
+            android:fontFamily="@font/unbounded_heavy"
+            android:textSize="13sp" />
     </LinearLayout>
 
     <Switch
         android:id="@+id/swEnabled"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
         android:contentDescription="Activar alarma"
         android:scaleX="1.25"
-        android:scaleY="1.25" />
+        android:scaleY="1.25"
+        android:thumbTint="@color/switch_thumb"
+        android:trackTint="@color/switch_track" />
 </LinearLayout>

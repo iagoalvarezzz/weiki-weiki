@@ -71,7 +71,7 @@ La sección Permisos de Ajustes indica qué falta (✓ / ✗).
 
 ## Créditos
 
-Tipografía Inter (Rasmus Andersson y colaboradores), con licencia SIL Open Font License 1.1: `licenses/Inter-OFL.txt`.
+Tipografías con licencia SIL Open Font License 1.1: Unbounded (titulares, horas y botones; The Unbounded Project Authors, `licenses/Unbounded-OFL.txt`) e Inter (texto corrido; Rasmus Andersson y colaboradores, `licenses/Inter-OFL.txt`).
 
 ## Siguiente
 

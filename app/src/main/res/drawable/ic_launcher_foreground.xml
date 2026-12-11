@@ -1,85 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Despertador con cara loca. Cabe en la zona segura de 66 dp. -->
+<!-- Icono: despertador negro de trazo grueso sobre amarillo. Cabe en la zona segura de 66 dp. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M40,74 L34,84"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="5"
+        android:pathData="M31,56 a23,23 0 1,0 46,0 a23,23 0 1,0 -46,0 Z M40,56 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 Z"
+        android:fillColor="@color/ink"
+        android:fillType="evenOdd" />
+    <path
+        android:pathData="M31.5,39 A10,10 0 0,1 45.5,25 Z"
+        android:fillColor="@color/ink" />
+    <path
+        android:pathData="M76.5,39 A10,10 0 0,0 62.5,25 Z"
+        android:fillColor="@color/ink" />
+    <path
+        android:pathData="M54,56 L54,45 M54,56 L61.5,60.5"
+        android:strokeColor="@color/ink"
+        android:strokeWidth="7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M68,74 L74,84"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M30,40 A11,11 0 0,1 46,27 Z"
-        android:fillColor="#B6FF00"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="3"
-        android:strokeLineCap="butt"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M78,40 A11,11 0 0,0 62,27 Z"
-        android:fillColor="#B6FF00"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="3"
-        android:strokeLineCap="butt"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M54,31 L54,26 M49,25 L59,25"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="3.5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M32,56 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 Z"
-        android:fillColor="#00E5FF"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="3.5"
-        android:strokeLineCap="butt"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M39.5,51 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0 Z"
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="2.5"
-        android:strokeLineCap="butt"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M55.5,51 a6.5,6.5 0 1,0 13.0,0 a6.5,6.5 0 1,0 -13.0,0 Z"
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="2.5"
-        android:strokeLineCap="butt"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M45.5,52.5 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z"
-        android:fillColor="#2B0A57" />
-    <path
-        android:pathData="M56.5,49.5 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z"
-        android:fillColor="#2B0A57" />
-    <path
-        android:pathData="M45,61 Q54,59 63,61 Q62,72 54,72 Q46,72 45,61 Z"
-        android:fillColor="#2B0A57" />
-    <path
-        android:pathData="M48.5,68.5 Q54,64 59.5,68.5 Q57,71.5 54,71.5 Q51,71.5 48.5,68.5 Z"
-        android:fillColor="#FF3B3B" />
-    <path
-        android:pathData="M22,50 L27,53 L22,56 L27,59"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="3"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M86,50 L81,53 L86,56 L81,59"
-        android:strokeColor="#2B0A57"
-        android:strokeWidth="3"
+        android:pathData="M40,76 L35.5,82 M68,76 L72.5,82"
+        android:strokeColor="@color/ink"
+        android:strokeWidth="7"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

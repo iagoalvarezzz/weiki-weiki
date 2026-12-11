@@ -276,7 +276,7 @@ class AlarmService : Service() {
         else "Escanea el QR para apagarla."
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_alarm)
-            .setColor(getColor(R.color.pink))
+            .setColor(getColor(R.color.ink))
             .setContentTitle("¡Arriba! La alarma está sonando")
             .setContentText(text)
             .setCategory(Notification.CATEGORY_ALARM)

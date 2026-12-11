@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta de weiki-weiki: colores planos y chillones, texto casi negro. -->
+    <!-- Paleta de weiki-weiki: amarillo y negro, sin más. El blanco solo queda para el QR. -->
     <color name="yellow">#FFE500</color>
     <color name="ink">#0D0D0D</color>
-    <color name="pink">#FF2E88</color>
-    <color name="blue">#2B59FF</color>
-    <color name="orange">#FF6A00</color>
-    <color name="green">#00D26A</color>
     <color name="white">#FFFFFF</color>
-    <color name="ink_soft">#5C5C5C</color>
+
+    <!-- Visor del escáner (librería zxing): láser amarillo en vez de rojo. -->
+    <color name="zxing_viewfinder_laser">#FFE500</color>
+    <color name="zxing_viewfinder_mask">#99000000</color>
+    <color name="zxing_possible_result_points">#80FFE500</color>
 </resources>

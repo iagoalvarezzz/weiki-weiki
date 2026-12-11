@@ -9,7 +9,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingTop="20dp"
+        android:paddingTop="18dp"
         android:paddingBottom="36dp">
 
         <LinearLayout
@@ -23,17 +23,17 @@
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:text="weiki-weiki"
-                android:textSize="38sp" />
+                android:textSize="22sp" />
 
             <Button
                 android:id="@+id/btnSettings"
                 style="@style/Pill.Outline"
                 android:layout_width="wrap_content"
                 android:layout_marginTop="0dp"
-                android:minHeight="42dp"
-                android:paddingHorizontal="16dp"
+                android:minHeight="44dp"
+                android:paddingHorizontal="18dp"
                 android:text="Ajustes"
-                android:textSize="14sp" />
+                android:textSize="13sp" />
         </LinearLayout>
 
         <!-- Solo aparece si falta algo imprescindible (QR, cámara, notificaciones...). -->
@@ -43,43 +43,43 @@
             android:layout_width="match_parent"
             android:layout_marginTop="16dp"
             android:background="@drawable/bg_round"
-            android:backgroundTint="@color/white"
             android:fontFamily="@font/inter_bold"
             android:foreground="?android:attr/selectableItemBackground"
             android:padding="18dp"
+            android:textColor="@color/yellow"
             android:visibility="gone" />
 
-        <!-- Próxima alarma -->
-        <LinearLayout
-            style="@style/Card"
-            android:layout_marginTop="16dp"
-            android:backgroundTint="@color/ink"
-            android:padding="24dp">
+        <!-- Próxima alarma: la hora a todo lo ancho, sin caja. -->
+        <TextView
+            style="@style/Label"
+            android:layout_marginTop="40dp"
+            android:text="Próxima alarma" />
 
-            <TextView
-                style="@style/Label"
-                android:text="Próxima alarma"
-                android:textColor="@color/yellow" />
+        <TextView
+            android:id="@+id/tvNextTime"
+            style="@style/Display"
+            android:layout_width="match_parent"
+            android:layout_height="128dp"
+            android:layout_marginTop="2dp"
+            android:autoSizeMaxTextSize="140sp"
+            android:autoSizeMinTextSize="40sp"
+            android:autoSizeStepGranularity="2sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center_vertical"
+            android:textSize="76sp" />
 
-            <TextView
-                android:id="@+id/tvNextTime"
-                style="@style/Display"
-                android:layout_marginTop="8dp"
-                android:textColor="@color/white"
-                android:textSize="76sp" />
-
-            <TextView
-                android:id="@+id/tvNextIn"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:fontFamily="@font/inter_black"
-                android:textColor="@color/pink"
-                android:textSize="18sp" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/tvNextIn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/unbounded_heavy"
+            android:textColor="@color/ink"
+            android:textSize="15sp" />
 
         <TextView
             style="@style/SectionTitle"
+            android:layout_marginTop="44dp"
             android:text="Alarmas" />
 
         <!-- Una tarjeta (item_alarm.xml) por alarma; se rellena desde MainActivity. -->
@@ -100,6 +100,6 @@
             android:id="@+id/btnAddAlarm"
             style="@style/Pill"
             android:layout_marginTop="16dp"
-            android:text="+  Añadir alarma" />
+            android:text="+ Añadir alarma" />
     </LinearLayout>
 </ScrollView>

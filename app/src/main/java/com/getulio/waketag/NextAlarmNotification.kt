@@ -47,7 +47,7 @@ object NextAlarmNotification {
         )
         val notification = Notification.Builder(c, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_alarm)
-            .setColor(c.getColor(R.color.pink))
+            .setColor(c.getColor(R.color.ink))
             .setContentTitle(AlarmText.notificationTitle(next.trigger, now))
             .setContentText(AlarmText.remainingSentence(remaining))
             .setShowWhen(false)

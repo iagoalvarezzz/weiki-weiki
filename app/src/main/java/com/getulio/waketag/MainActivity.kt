@@ -3,7 +3,6 @@ package com.getulio.waketag
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -80,18 +79,19 @@ class MainActivity : Activity() {
         tvEmpty.visibility = if (alarms.isEmpty()) View.VISIBLE else View.GONE
         val inflater = LayoutInflater.from(this)
         val now = ZonedDateTime.now()
-        for ((index, alarm) in alarms.withIndex()) {
+        for (alarm in alarms) {
             val row = inflater.inflate(R.layout.item_alarm, alarmList, false)
             val tvTime = row.findViewById<TextView>(R.id.tvTime)
             val tvDays = row.findViewById<TextView>(R.id.tvDays)
             val sw = row.findViewById<Switch>(R.id.swEnabled)
 
-            // Activadas: color plano de la paleta. Desactivadas: blanco y atenuadas.
-            val (bg, fg) = if (alarm.enabled) CARD_COLORS[index % CARD_COLORS.size] else R.color.white to R.color.ink
-            row.backgroundTintList = ColorStateList.valueOf(getColor(bg))
-            tvTime.setTextColor(getColor(fg))
-            tvDays.setTextColor(getColor(fg))
-            row.alpha = if (alarm.enabled) 1f else 0.6f
+            // Activadas: bloque negro con texto amarillo. Desactivadas: solo el borde, texto negro.
+            row.setBackgroundResource(if (alarm.enabled) R.drawable.bg_round else R.drawable.bg_outline)
+            val fg = getColor(if (alarm.enabled) R.color.yellow else R.color.ink)
+            tvTime.setTextColor(fg)
+            tvDays.setTextColor(fg)
+            tvTime.alpha = if (alarm.enabled) 1f else 0.45f
+            tvDays.alpha = tvTime.alpha
 
             tvTime.text = AlarmText.hhmm(alarm.hour, alarm.minute)
             tvDays.text = AlarmText.days(alarm, now)
@@ -205,15 +205,5 @@ class MainActivity : Activity() {
 
     private fun toast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-    }
-
-    companion object {
-        /** Fondo y texto de cada tarjeta activada, en este orden. */
-        private val CARD_COLORS = listOf(
-            R.color.pink to R.color.ink,
-            R.color.blue to R.color.white,
-            R.color.orange to R.color.ink,
-            R.color.green to R.color.ink,
-        )
     }
 }

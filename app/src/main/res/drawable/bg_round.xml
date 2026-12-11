@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Rectángulo redondeado blanco. El color de cada tarjeta se pone con backgroundTint. -->
+<!-- Bloque macizo negro. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/white" />
+    <solid android:color="@color/ink" />
     <corners android:radius="28dp" />
 </shape>
