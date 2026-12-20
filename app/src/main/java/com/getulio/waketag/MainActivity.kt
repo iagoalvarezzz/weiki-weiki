@@ -57,6 +57,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnSettings).setOnClickListener(openSettings)
         tvWarning.setOnClickListener(openSettings)
         findViewById<Button>(R.id.btnAddAlarm).setOnClickListener { editAlarm(null) }
+        findViewById<Button>(R.id.btnSleep).setOnClickListener {
+            startActivity(Intent(this, SleepActivity::class.java))
+        }
     }
 
     override fun onResume() {
@@ -257,6 +260,8 @@ class MainActivity : Activity() {
 
     private fun saveAlarm(alarm: AlarmSpec) {
         Prefs.upsertAlarm(this, alarm)
+        // Activar o guardar una alarma es lo que se hace al irse a dormir: hora de acostarse del diario.
+        if (alarm.enabled) Prefs.setLastArmedAt(this, System.currentTimeMillis())
         reschedule()
         if (alarm.enabled) {
             val from = ZonedDateTime.now()

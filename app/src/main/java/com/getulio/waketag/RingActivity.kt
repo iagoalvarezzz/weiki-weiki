@@ -197,6 +197,14 @@ class RingActivity : Activity() {
         if (done) return
         done = true
         barcodeView.pause()
+        // Diario de sueño: solo las alarmas reales (la de prueba no tiene id).
+        if (Prefs.ringingIds(this).isNotEmpty()) {
+            try {
+                SleepLog.recordWake(this, System.currentTimeMillis())
+            } catch (e: Exception) {
+                android.util.Log.w("WakeTag", "No se pudo apuntar la noche", e)
+            }
+        }
         // El estado se limpia aquí, de forma síncrona, para que MainActivity no reabra esta pantalla al volver.
         Prefs.clearRingState(this)
         sendToService(AlarmService.ACTION_STOP)

@@ -99,6 +99,13 @@ object Prefs {
         sp(c).edit().putString("tone_$id", value).commit()
     }
 
+    /** Última vez que se activó o se guardó activada una alarma: la hora de acostarse del diario. */
+    fun lastArmedAt(c: Context): Long = sp(c).getLong("lastArmedAt", 0L)
+
+    fun setLastArmedAt(c: Context, value: Long) {
+        sp(c).edit().putLong("lastArmedAt", value).commit()
+    }
+
     /** Alarmas que están sonando ahora (vacío en la alarma de prueba). */
     fun ringingIds(c: Context): IntArray =
         (sp(c).getString("ringingIds", "") ?: "").split(",").mapNotNull { it.toIntOrNull() }.toIntArray()

@@ -101,5 +101,10 @@
             style="@style/Pill"
             android:layout_marginTop="16dp"
             android:text="+ Añadir alarma" />
+
+        <Button
+            android:id="@+id/btnSleep"
+            style="@style/Pill.Outline"
+            android:text="Diario de sueño" />
     </LinearLayout>
 </ScrollView>

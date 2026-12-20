@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="36dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnBack"
+                style="@style/Pill.Outline"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="0dp"
+                android:minHeight="42dp"
+                android:paddingHorizontal="16dp"
+                android:text="← Volver"
+                android:textSize="14sp" />
+
+            <TextView
+                style="@style/Display"
+                android:layout_marginStart="14dp"
+                android:text="Diario"
+                android:textSize="34sp" />
+        </LinearLayout>
+
+        <!-- Resumen: media de sueño de los últimos 7 días, a todo lo ancho. -->
+        <TextView
+            android:id="@+id/tvAvgLabel"
+            style="@style/Label"
+            android:layout_marginTop="40dp"
+            android:text="Media · últimos 7 días" />
+
+        <TextView
+            android:id="@+id/tvAvg"
+            style="@style/Display"
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:autoSizeMaxTextSize="96sp"
+            android:autoSizeMinTextSize="32sp"
+            android:autoSizeStepGranularity="2sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center_vertical"
+            android:textSize="64sp" />
+
+        <TextView
+            android:id="@+id/tvAvgDetail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/unbounded_heavy"
+            android:lineSpacingExtra="4dp"
+            android:textColor="@color/ink"
+            android:textSize="14sp" />
+
+        <TextView
+            style="@style/SectionTitle"
+            android:layout_marginTop="40dp"
+            android:text="Noches" />
+
+        <LinearLayout
+            android:id="@+id/nightList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/tvEmpty"
+            style="@style/Body"
+            android:layout_marginTop="10dp"
+            android:text="Todavía no hay noches. Se apuntan solas: al irte a dormir, activa (o guarda) la alarma; al día siguiente, apágala con el QR."
+            android:visibility="gone" />
+
+        <TextView
+            style="@style/Body"
+            android:layout_marginTop="20dp"
+            android:alpha="0.6"
+            android:text="Acostarse = la última vez que activaste o guardaste una alarma. Despertar = cuando la apagaste con el QR. Mantén pulsada una noche para borrarla."
+            android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>
