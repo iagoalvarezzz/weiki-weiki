@@ -2,8 +2,8 @@
 
 Requiere: pip install shapely fonttools
   python3 tools/make_icon.py svg comparativa.svg      -> las variantes, con máscaras y en pequeño
-  python3 tools/make_icon.py xml B app/src/main/res/drawable
-                                                       -> ic_launcher_foreground.xml (la B es la actual)
+  python3 tools/make_icon.py xml G app/src/main/res/drawable
+                                                       -> ic_launcher_foreground.xml (la G es la actual)
 Tras regenerar, cambia fillColor a @color/ink y copia el pathData a ic_stat_alarm.xml."""
 import sys, math
 from shapely.geometry import Point, LineString, Polygon, MultiPolygon, box
@@ -58,31 +58,43 @@ def fit(g, radius=32.0, c=(54, 54)):
     far = max(math.hypot(x - c[0], y - c[1]) for x, y in pts)
     return scale(g, radius / far, radius / far, origin=c)
 
-def clock(face):
+def clock(face, bells="round", shake=False, knob=False):
     cx, cy, R = 54, 58, 24
-    body = circ(cx, cy, R)
-    bells = unary_union([circ(34.5, 36.5, 10.5), circ(73.5, 36.5, 10.5)]).difference(circ(cx, cy, R + 3.2))
-    knob = circ(cx, cy - R - 5.6, 3.4)
-    legs = unary_union([line([(41.5, 75.5), (36, 82.5)], 7.5), line([(66.5, 75.5), (72, 82.5)], 7.5)])
-    g = unary_union([body, bells, knob, legs])
+    gap = circ(cx, cy, R + 3.2)
+    parts = [circ(cx, cy, R)]
+    if bells == "classic":
+        parts.append(unary_union([circ(34.5, 36.5, 10.5), circ(73.5, 36.5, 10.5)]).difference(gap))
+    elif bells == "round":  # dos círculos pequeños separados del cuerpo
+        for sx in (-1, 1):
+            a = math.radians(42) * sx
+            d = R + 3.2 + 7
+            parts.append(circ(cx + d * math.sin(a), cy - d * math.cos(a), 7))
+    elif bells == "arcs":  # dos arcos gruesos que siguen el círculo
+        for sx in (-1, 1):
+            pts = [(cx + (R + 6.5) * math.sin(math.radians(t) * sx), cy - (R + 6.5) * math.cos(math.radians(t)))
+                   for t in range(22, 63, 2)]
+            parts.append(line(pts, 6))
+    if knob:
+        parts.append(circ(cx, cy - R - 5.6, 3.4))
+    parts.append(unary_union([line([(41.5, 75.5), (36, 82.5)], 7.5), line([(66.5, 75.5), (72, 82.5)], 7.5)]))
+    g = unary_union(parts)
     if face == "hands":
-        holes = unary_union([line([(cx, cy), (cx, cy - 13)], 6.5), line([(cx, cy), (cx + 9, cy + 5)], 6.5)]
-                            + [circ(cx + 17.5 * math.sin(a), cy - 17.5 * math.cos(a), 2.3)
-                               for a in (0, math.pi / 2, math.pi, 3 * math.pi / 2)])
-    else:  # cara gritando
+        holes = unary_union([line([(cx, cy), (cx, cy - 13)], 6.5), line([(cx, cy), (cx + 9, cy + 5)], 6.5)])
+    else:  # cara de susto
         holes = unary_union([ell(cx - 7.8, cy - 5.5, 3.6, 5.0), ell(cx + 7.8, cy - 5.5, 3.6, 5.0),
                              ell(cx, cy + 8.5, 5.6, 7.0)])
-    g = g.difference(holes)
-    g = rotate(g, -12, origin=(cx, cy))
-    shake = unary_union([line([(20.5, 47.5), (14.5, 45)], 5), line([(19.5, 58), (13, 58.5)], 5),
+    g = rotate(g.difference(holes), -12, origin=(cx, cy))
+    if shake:
+        g = unary_union([g, line([(20.5, 47.5), (14.5, 45)], 5), line([(19.5, 58), (13, 58.5)], 5),
                          line([(87.5, 47.5), (93.5, 45)], 5), line([(88.5, 58), (95, 58.5)], 5)])
-    return unary_union([g, shake])
+    return g
 
 V = {
-    "A": dict(g=lambda: fit(clock("hands")), bg=Y, fg=K, name="despertador macizo, agujas huecas"),
-    "B": dict(g=lambda: fit(clock("face")), bg=Y, fg=K, name="despertador gritando"),
-    "C": dict(g=lambda: fit(clock("face")), bg=K, fg=Y, name="gritando, invertido"),
-    "D": dict(g=lambda: fit(scale(text_geom("ww"), 1, 1), radius=30), bg=Y, fg=K, name="ww"),
+    "B": dict(g=lambda: fit(clock("face", "classic", shake=True, knob=True), radius=32), bg=Y, fg=K,
+              name="versión anterior"),
+    "E": dict(g=lambda: fit(clock("face", "none"), radius=30), bg=Y, fg=K, name="sin campanas"),
+    "F": dict(g=lambda: fit(clock("face", "round"), radius=30), bg=Y, fg=K, name="campanas redondas"),
+    "G": dict(g=lambda: fit(clock("face", "arcs"), radius=30), bg=Y, fg=K, name="campanas en arco"),
 }
 
 def path_d(g, prec=2):
