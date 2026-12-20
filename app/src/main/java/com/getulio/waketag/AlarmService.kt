@@ -52,6 +52,24 @@ class AlarmService : Service() {
 
     private val resumeRunnable = Runnable { resumeAfterMute() }
 
+    // Subida progresiva: cada 100 ms ajusta la ganancia del reproductor hasta llegar al máximo.
+    // Se cuenta desde que empezó a sonar la alarma (guardado en Prefs), así que ni silenciarla
+    // ni reiniciar el móvil vuelven a empezar la subida desde bajo.
+    private val rampRunnable = object : Runnable {
+        override fun run() {
+            val mp = player ?: return
+            val elapsed = System.currentTimeMillis() - Prefs.ringStartedAt(this@AlarmService)
+            val seconds = Prefs.rampSeconds(this@AlarmService)
+            val g = VolumeRamp.gain(elapsed, seconds)
+            try {
+                mp.setVolume(g, g)
+            } catch (e: IllegalStateException) {
+                return
+            }
+            if (!VolumeRamp.done(elapsed, seconds)) handler.postDelayed(this, 100L)
+        }
+    }
+
     // Cada 2 s: devuelve el volumen de alarma al máximo (los botones de volumen no la bajan) y,
     // si la alarma ya se apagó con el QR pero la orden de parar no llegó, detiene el sonido.
     private val volumeRunnable = object : Runnable {
@@ -117,7 +135,10 @@ class AlarmService : Service() {
     // --- Ciclo de la alarma -------------------------------------------------------------
 
     private fun beginRinging(newAlarm: Boolean) {
-        if (newAlarm && !Prefs.ringing(this)) Prefs.resetMutes(this)
+        if (newAlarm && !Prefs.ringing(this)) {
+            Prefs.resetMutes(this)
+            Prefs.setRingStartedAt(this, System.currentTimeMillis())
+        }
         Prefs.setRinging(this, true)
         if (active) return // Ya sonando o en silencio temporal: no se reinicia el sonido.
         active = true
@@ -185,8 +206,15 @@ class AlarmService : Service() {
                 mp.setDataSource(this, uri)
                 mp.isLooping = true
                 mp.prepare()
+                // La ganancia inicial se pone antes de start() para que no haya un golpe a tope.
+                val g = VolumeRamp.gain(
+                    System.currentTimeMillis() - Prefs.ringStartedAt(this), Prefs.rampSeconds(this)
+                )
+                mp.setVolume(g, g)
                 mp.start()
                 player = mp
+                handler.removeCallbacks(rampRunnable)
+                handler.postDelayed(rampRunnable, 100L)
                 break
             } catch (e: Exception) {
                 Log.w(TAG, "Tono no válido: $uri", e)
@@ -198,6 +226,7 @@ class AlarmService : Service() {
     }
 
     private fun stopSound() {
+        handler.removeCallbacks(rampRunnable)
         player?.let {
             try {
                 it.stop()

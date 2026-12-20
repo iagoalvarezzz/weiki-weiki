@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import com.google.zxing.BarcodeFormat
@@ -52,6 +53,20 @@ class SettingsActivity : Activity() {
                 }
             }
         }
+        val tvRamp = findViewById<TextView>(R.id.tvRamp)
+        val sbRamp = findViewById<SeekBar>(R.id.sbRamp)
+        sbRamp.progress = Prefs.rampSeconds(this)
+        tvRamp.text = VolumeRamp.label(sbRamp.progress)
+        sbRamp.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                tvRamp.text = VolumeRamp.label(value)
+                if (fromUser) Prefs.setRampSeconds(this@SettingsActivity, value)
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStopTrackingTouch(bar: SeekBar) {}
+        })
+
         findViewById<Button>(R.id.btnTest).setOnClickListener {
             if (Setup.hasQr(this) && !Setup.hasCamera(this)) {
                 toast("Concede antes el permiso de cámara")

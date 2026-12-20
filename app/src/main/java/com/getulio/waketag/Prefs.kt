@@ -104,6 +104,21 @@ object Prefs {
     fun muteUsed(c: Context): Int = sp(c).getInt("muteUsed", 0)
     fun muteUntil(c: Context): Long = sp(c).getLong("muteUntil", 0L)
 
+    /** Hora (System.currentTimeMillis) a la que empezó a sonar la alarma actual; 0 si no suena. */
+    fun ringStartedAt(c: Context): Long = sp(c).getLong("ringStartedAt", 0L)
+
+    /** Segundos que tarda el volumen en llegar al máximo (0 a 60). */
+    fun rampSeconds(c: Context): Int =
+        sp(c).getInt("rampSeconds", VolumeRamp.DEFAULT_SECONDS).coerceIn(0, VolumeRamp.MAX_SECONDS)
+
+    fun setRampSeconds(c: Context, value: Int) {
+        sp(c).edit().putInt("rampSeconds", value.coerceIn(0, VolumeRamp.MAX_SECONDS)).commit()
+    }
+
+    fun setRingStartedAt(c: Context, value: Long) {
+        sp(c).edit().putLong("ringStartedAt", value).commit()
+    }
+
     fun setSecret(c: Context, value: String) {
         sp(c).edit().putString("secret", value).commit()
     }
@@ -121,6 +136,7 @@ object Prefs {
     }
 
     fun clearRingState(c: Context) {
-        sp(c).edit().putBoolean("ringing", false).putLong("muteUntil", 0L).commit()
+        sp(c).edit().putBoolean("ringing", false).putLong("muteUntil", 0L)
+            .putLong("ringStartedAt", 0L).commit()
     }
 }

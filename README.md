@@ -24,6 +24,7 @@ Si renombras el repo, la URL cambia con él (GitHub redirige la antigua).
 - Al sonar: servicio en primer plano + pantalla sobre el bloqueo con la cámara. Solo se apaga leyendo el QR guardado.
 - Notificación fija mientras haya una alarma activada: «Hay una alarma para mañana a las 07:00» / «Quedan 8 horas y 15 minutos para que suene». El texto se pone al día cada minuto mientras la pantalla está encendida (con el móvil dormido no gasta nada). En Android 14+ se puede deslizar, pero vuelve a aparecer.
 - Volumen de alarma forzado al máximo cada 2 s. Los botones de volumen no la bajan.
+- Subida progresiva: el tono empieza bajo (-40 dB) y sube hasta el máximo en el tiempo que elijas en Ajustes, de 0 a 60 s (30 s por defecto; 0 = a tope desde el principio). Se cuenta desde que empezó a sonar, así que silenciar o reiniciar el móvil no la devuelve a bajo (`VolumeRamp`). La vibración empieza desde el primer segundo.
 - Atrás no hace nada. Inicio no se puede bloquear (hasta la fase 2), pero la alarma sigue sonando aunque salgas de la pantalla.
 - "Silenciar 30 s": pausa el sonido 30 s y vuelve a sonar sola. Máximo 3 por alarma (`Prefs.MAX_MUTES`, `Prefs.MUTE_MS`).
 - Apagar el móvil no sirve para librarse:
