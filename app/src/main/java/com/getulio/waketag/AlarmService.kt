@@ -101,7 +101,10 @@ class AlarmService : Service() {
                 stopRinging()
                 return START_NOT_STICKY
             }
-            ACTION_START -> beginRinging(newAlarm = true)
+            ACTION_START -> beginRinging(
+                newAlarm = true,
+                ids = intent.getIntArrayExtra(AlarmReceiver.EXTRA_ALARM_IDS) ?: IntArray(0)
+            )
             else -> {
                 // ACTION_MUTE, ACTION_RESUME o reinicio del servicio por el sistema (intent nulo):
                 // solo tienen sentido si hay una alarma sin apagar.
@@ -134,10 +137,11 @@ class AlarmService : Service() {
 
     // --- Ciclo de la alarma -------------------------------------------------------------
 
-    private fun beginRinging(newAlarm: Boolean) {
+    private fun beginRinging(newAlarm: Boolean, ids: IntArray = IntArray(0)) {
         if (newAlarm && !Prefs.ringing(this)) {
             Prefs.resetMutes(this)
             Prefs.setRingStartedAt(this, System.currentTimeMillis())
+            Prefs.setRingingIds(this, ids)
         }
         Prefs.setRinging(this, true)
         if (active) return // Ya sonando o en silencio temporal: no se reinicia el sonido.
@@ -191,12 +195,18 @@ class AlarmService : Service() {
     private fun startSound() {
         stopSound()
         forceMaxVolume()
-        // El último candidato va dentro del APK: siempre se puede leer, aunque el tono elegido
-        // por el usuario esté en un almacenamiento sin permiso de lectura.
+        // Primero, el tono de la alarma que suena (si coinciden varias, el de la primera; la de
+        // prueba no tiene id y usa el tono por defecto). Si no se puede leer (p. ej., un tono del
+        // móvil antes de desbloquear tras reiniciar), los del sistema y, al final, dos que van
+        // dentro del APK y siempre se pueden leer.
+        val ids = Prefs.ringingIds(this)
+        val tone = if (ids.isEmpty()) Tones.DEFAULT else Prefs.tone(this, ids[0])
         val candidates = listOfNotNull(
+            Tones.uri(this, tone),
             RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM),
             RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
             RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
+            Tones.uri(this, Tones.DEFAULT),
             Uri.parse("android.resource://$packageName/${R.raw.fallback_alarm}")
         )
         for (uri in candidates) {

@@ -88,6 +88,23 @@ object Prefs {
 
     fun deleteAlarm(c: Context, id: Int) {
         setAlarms(c, alarms(c).filter { it.id != id })
+        // Los ids se reutilizan (newAlarmId): una alarma nueva no debe heredar el tono de la borrada.
+        sp(c).edit().remove("tone_$id").commit()
+    }
+
+    /** Tono de una alarma (valor de Tones). */
+    fun tone(c: Context, id: Int): String = sp(c).getString("tone_$id", null) ?: Tones.DEFAULT
+
+    fun setTone(c: Context, id: Int, value: String) {
+        sp(c).edit().putString("tone_$id", value).commit()
+    }
+
+    /** Alarmas que están sonando ahora (vacío en la alarma de prueba). */
+    fun ringingIds(c: Context): IntArray =
+        (sp(c).getString("ringingIds", "") ?: "").split(",").mapNotNull { it.toIntOrNull() }.toIntArray()
+
+    fun setRingingIds(c: Context, ids: IntArray) {
+        sp(c).edit().putString("ringingIds", ids.joinToString(",")).commit()
     }
 
     fun newAlarmId(c: Context): Int = (alarms(c).maxOfOrNull { it.id } ?: 0) + 1
@@ -137,6 +154,6 @@ object Prefs {
 
     fun clearRingState(c: Context) {
         sp(c).edit().putBoolean("ringing", false).putLong("muteUntil", 0L)
-            .putLong("ringStartedAt", 0L).commit()
+            .putLong("ringStartedAt", 0L).putString("ringingIds", "").commit()
     }
 }

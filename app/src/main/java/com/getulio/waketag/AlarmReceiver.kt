@@ -39,6 +39,7 @@ class AlarmReceiver : BroadcastReceiver() {
         try {
             context.startForegroundService(
                 Intent(context, AlarmService::class.java).setAction(AlarmService.ACTION_START)
+                    .putExtra(EXTRA_ALARM_IDS, intent.getIntArrayExtra(EXTRA_ALARM_IDS) ?: IntArray(0))
             )
         } catch (e: Exception) {
             Log.e(TAG, "No se pudo iniciar el servicio de alarma", e)

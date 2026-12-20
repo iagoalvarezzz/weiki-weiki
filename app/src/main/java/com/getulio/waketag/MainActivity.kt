@@ -3,6 +3,10 @@ package com.getulio.waketag
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -27,6 +31,9 @@ class MainActivity : Activity() {
     private lateinit var tvNextIn: TextView
     private lateinit var tvWarning: TextView
     private val handler = Handler(Looper.getMainLooper())
+    private var preview: MediaPlayer? = null
+    /** Qué hacer con el tono que devuelva el selector del sistema (diálogo de alarma abierto). */
+    private var onSystemTonePicked: ((String) -> Unit)? = null
 
     // Mantiene al día la cuenta atrás de la tarjeta mientras la pantalla está abierta.
     private val tick = object : Runnable {
@@ -121,6 +128,16 @@ class MainActivity : Activity() {
         val mask = existing?.days ?: 0
         boxes.forEachIndexed { i, box -> box.isChecked = ((mask shr i) and 1) == 1 }
 
+        var tone = existing?.let { Prefs.tone(this, it.id) } ?: Tones.DEFAULT
+        val btnTone = view.findViewById<Button>(R.id.btnTone)
+        btnTone.text = "Tono: " + Tones.name(this, tone)
+        btnTone.setOnClickListener {
+            chooseTone(tone) { picked ->
+                tone = picked
+                btnTone.text = "Tono: " + Tones.name(this, picked)
+            }
+        }
+
         val builder = AlertDialog.Builder(this)
             .setTitle(if (existing == null) "Nueva alarma" else "Editar alarma")
             .setView(view)
@@ -135,6 +152,7 @@ class MainActivity : Activity() {
                     days = days,
                     enabled = canEnable(),
                 )
+                Prefs.setTone(this, alarm.id, tone)
                 saveAlarm(alarm)
             }
             .setNegativeButton("Cancelar", null)
@@ -145,6 +163,96 @@ class MainActivity : Activity() {
             }
         }
         builder.show()
+    }
+
+    // --- Tonos -----------------------------------------------------------------------------
+
+    /** Lista de tonos con escucha previa al tocar cada uno. [done] recibe el valor elegido. */
+    private fun chooseTone(current: String, done: (String) -> Unit) {
+        val values = Tones.BUILT_IN.map { Tones.builtIn(it.key) } + Tones.SYSTEM
+        val labels = Tones.BUILT_IN.map { it.name } + "Tono de alarma del sistema" + "Otro tono del móvil…"
+        var selected = values.indexOf(current).let { if (it < 0 && current.startsWith("uri:")) -1 else it }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Tono")
+            .setSingleChoiceItems(labels.toTypedArray(), selected) { d, which ->
+                if (which == values.size) {
+                    // Selector del sistema: devuelve el tono en onActivityResult.
+                    d.dismiss()
+                    onSystemTonePicked = done
+                    val i = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Tono de la alarma")
+                    if (current.startsWith("uri:")) {
+                        i.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current.removePrefix("uri:")))
+                    }
+                    try {
+                        startActivityForResult(i, RC_PICK_TONE)
+                    } catch (e: Exception) {
+                        toast("Este móvil no tiene selector de tonos")
+                    }
+                    return@setSingleChoiceItems
+                }
+                selected = which
+                playPreview(values[which])
+            }
+            .setPositiveButton("Elegir") { _, _ -> if (selected in values.indices) done(values[selected]) }
+            .setNegativeButton("Cancelar", null)
+            .create()
+        dialog.setOnDismissListener { stopPreview() }
+        dialog.show()
+    }
+
+    /** Un ciclo del tono, a volumen moderado (para elegirlo de noche sin sobresaltos). */
+    private fun playPreview(value: String) {
+        stopPreview()
+        val uri = Tones.uri(this, value) ?: return
+        val mp = MediaPlayer()
+        try {
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            mp.setDataSource(this, uri)
+            mp.setVolume(0.35f, 0.35f)
+            mp.prepare()
+            mp.start()
+            preview = mp
+        } catch (e: Exception) {
+            mp.release()
+            toast("No se puede reproducir este tono")
+        }
+    }
+
+    private fun stopPreview() {
+        preview?.let {
+            try {
+                it.stop()
+            } catch (_: Exception) {
+            }
+            it.release()
+        }
+        preview = null
+    }
+
+    @Deprecated("Activity sin AndroidX: se usa la API clásica")
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != RC_PICK_TONE) return
+        val callback = onSystemTonePicked
+        onSystemTonePicked = null
+        if (resultCode != RESULT_OK) return
+        val uri = data?.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI) ?: return
+        callback?.invoke(Tones.fromUri(uri))
+    }
+
+    override fun onStop() {
+        super.onStop()
+        stopPreview()
     }
 
     private fun saveAlarm(alarm: AlarmSpec) {
@@ -205,5 +313,9 @@ class MainActivity : Activity() {
 
     private fun toast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    companion object {
+        private const val RC_PICK_TONE = 21
     }
 }

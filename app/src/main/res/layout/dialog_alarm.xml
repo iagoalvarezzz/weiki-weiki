@@ -79,4 +79,13 @@
         android:layout_marginTop="4dp"
         android:text="Sin días marcados, suena una sola vez y se desactiva."
         android:textSize="13sp" />
+
+    <Button
+        android:id="@+id/btnTone"
+        style="@style/Pill.Outline"
+        android:layout_marginTop="16dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:minHeight="52dp"
+        android:textSize="13sp" />
 </LinearLayout>
