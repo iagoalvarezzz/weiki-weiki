@@ -38,44 +38,60 @@ class SleepActivity : Activity() {
         val entries = SleepLog.read(this)
 
         val s = SleepPlan.summary(entries, System.currentTimeMillis(), zone)
-        if (s == null) {
+        val napLine = if (s == null || s.naps == 0) "" else
+            "\n${s.naps} ${if (s.naps == 1) "siesta" else "siestas"} · ${SleepText.duration(s.avgNapMs)} de media"
+        if (s == null || s.nights == 0) {
             tvAvg.text = "--"
-            tvAvgDetail.text = "Sin noches completas esta semana"
+            tvAvgDetail.text = "Sin noches completas esta semana$napLine"
         } else {
             tvAvg.text = SleepText.duration(s.avgSleepMs)
             tvAvgDetail.text = "Te acuestas a las ${SleepText.clock(s.avgBedMin)}\n" +
                 "Te levantas a las ${SleepText.clock(s.avgWakeMin)}\n" +
-                "${s.nights} ${if (s.nights == 1) "noche" else "noches"}"
+                "${s.nights} ${if (s.nights == 1) "noche" else "noches"}$napLine"
         }
 
         list.removeAllViews()
         tvEmpty.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
         val inflater = LayoutInflater.from(this)
-        for (e in entries.asReversed()) {
-            val row = inflater.inflate(R.layout.item_night, list, false)
-            row.findViewById<TextView>(R.id.tvDate).text = SleepText.morning(e.wake, zone)
-            val wake = SleepText.clock(SleepPlan.minuteOfDay(e.wake, zone))
-            if (e.bedKnown) {
-                row.findViewById<TextView>(R.id.tvDuration).text = SleepText.duration(e.durationMs)
-                row.findViewById<TextView>(R.id.tvTimes).text =
-                    "${SleepText.clock(SleepPlan.minuteOfDay(e.bed, zone))} → $wake"
-            } else {
-                row.findViewById<TextView>(R.id.tvDuration).text = "¿?"
-                row.findViewById<TextView>(R.id.tvTimes).text = "Sin hora de acostarse → $wake"
+        fun clock(t: Long) = SleepText.clock(SleepPlan.minuteOfDay(t, zone))
+
+        for (day in SleepPlan.days(entries, zone)) {
+            val card = inflater.inflate(R.layout.item_day, list, false)
+            card.findViewById<TextView>(R.id.tvDate).text = SleepText.date(day.date)
+            val inner = card.findViewById<LinearLayout>(R.id.entryList)
+
+            for (e in day.nights) {
+                val v = inflater.inflate(R.layout.item_night_block, inner, false)
+                if (e.bedKnown) {
+                    v.findViewById<TextView>(R.id.tvDuration).text = SleepText.duration(e.durationMs)
+                    v.findViewById<TextView>(R.id.tvTimes).text = "${clock(e.bed)} → ${clock(e.wake)}"
+                } else {
+                    v.findViewById<TextView>(R.id.tvDuration).text = "¿?"
+                    v.findViewById<TextView>(R.id.tvTimes).text = "Sin hora de acostarse → ${clock(e.wake)}"
+                }
+                v.setOnLongClickListener { confirmDelete(e, "esta noche", zone); true }
+                inner.addView(v)
             }
-            row.setOnLongClickListener {
-                AlertDialog.Builder(this)
-                    .setTitle("¿Borrar esta noche?")
-                    .setMessage(SleepText.morning(e.wake, zone))
-                    .setPositiveButton("Borrar") { _, _ ->
-                        SleepLog.delete(this, e)
-                        render()
-                    }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
-                true
+            for (e in day.naps) {
+                val v = inflater.inflate(R.layout.item_nap, inner, false)
+                v.findViewById<TextView>(R.id.tvNapDuration).text = "Siesta · ${SleepText.duration(e.durationMs)}"
+                v.findViewById<TextView>(R.id.tvNapTimes).text = "${clock(e.bed)} → ${clock(e.wake)}"
+                v.setOnLongClickListener { confirmDelete(e, "esta siesta", zone); true }
+                inner.addView(v)
             }
-            list.addView(row)
+            list.addView(card)
         }
+    }
+
+    private fun confirmDelete(e: SleepEntry, what: String, zone: ZoneId) {
+        AlertDialog.Builder(this)
+            .setTitle("¿Borrar $what?")
+            .setMessage(SleepText.morning(e.wake, zone))
+            .setPositiveButton("Borrar") { _, _ ->
+                SleepLog.delete(this, e)
+                render()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 }

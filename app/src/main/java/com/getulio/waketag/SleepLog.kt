@@ -3,9 +3,10 @@ package com.getulio.waketag
 import android.content.Context
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
-/** Una noche del diario. [bed] = 0 si esa noche no se activó ninguna alarma (hora desconocida). */
+/** Una noche (o siesta) del diario. [bed] = 0 si no se activó ninguna alarma antes (hora desconocida). */
 data class SleepEntry(val bed: Long, val wake: Long) {
     val bedKnown: Boolean get() = bed > 0
     val durationMs: Long get() = if (bedKnown) wake - bed else 0L
@@ -16,27 +17,75 @@ object SleepPlan {
     /** Más de esto entre activar la alarma y apagarla no se toma como una noche. */
     const val MAX_NIGHT_MS = 16 * 3_600_000L
 
-    /** Otra alarma apagada en menos de esto tras la anterior es la misma mañana: no se apunta. */
+    /**
+     * Otra alarma apagada en menos de esto tras la anterior, sin haber puesto ninguna alarma
+     * nueva entretanto (p. ej., una de respaldo), es la misma mañana: no se apunta.
+     */
     const val SAME_MORNING_MS = 4 * 3_600_000L
+
+    /** Una alarma puesta antes de esta hora (21:00), después de haberte levantado, es una siesta. */
+    const val NAP_BEFORE_MIN = 21 * 60
+
+    /** Sin ningún despertar apuntado ese día, solo cuenta como siesta si se puso desde esta hora (12:00). */
+    const val NAP_WITHOUT_MORNING_FROM_MIN = 12 * 60
 
     /**
      * Noche que se apunta al apagar la alarma a las [wake], o null si no hay que apuntar nada.
      * [lastArmed]: última vez que se activó o guardó una alarma. [previous]: última noche apuntada.
      */
     fun entry(lastArmed: Long, wake: Long, previous: SleepEntry?): SleepEntry? {
-        if (previous != null && wake - previous.wake in 0 until SAME_MORNING_MS) return null
-        val fresh = lastArmed > 0 && lastArmed < wake && wake - lastArmed <= MAX_NIGHT_MS &&
-            (previous == null || lastArmed > previous.wake)
+        val armedSincePrevious = previous == null || lastArmed > previous.wake
+        if (previous != null && !armedSincePrevious && wake - previous.wake in 0 until SAME_MORNING_MS) return null
+        val fresh = lastArmed > 0 && lastArmed < wake && wake - lastArmed <= MAX_NIGHT_MS && armedSincePrevious
         return SleepEntry(if (fresh) lastArmed else 0L, wake)
     }
 
-    data class Summary(val nights: Int, val avgSleepMs: Long, val avgBedMin: Int, val avgWakeMin: Int)
+    /**
+     * Siesta: alarma puesta antes de las 21:00 después de haberte levantado ese mismo día (hay un
+     * despertar apuntado ese día antes de ponerla). Si ese día no hay ningún despertar apuntado
+     * (te levantaste sin alarma), cuenta como siesta si la pusiste desde las 12:00; antes de esa
+     * hora no se puede distinguir de acostarse de madrugada.
+     */
+    fun isNap(e: SleepEntry, all: List<SleepEntry>, zone: ZoneId): Boolean {
+        if (!e.bedKnown) return false
+        val bed = Instant.ofEpochMilli(e.bed).atZone(zone)
+        val bedMin = bed.hour * 60 + bed.minute
+        if (bedMin >= NAP_BEFORE_MIN) return false
+        val date = bed.toLocalDate()
+        val wokeEarlier = all.any { it.wake < e.bed && day(it.wake, zone) == date }
+        return wokeEarlier || bedMin >= NAP_WITHOUT_MORNING_FROM_MIN
+    }
 
-    /** Medias de las noches con hora de acostarse conocida cuyo despertar cae en los últimos [days] días. */
+    fun day(t: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(t).atZone(zone).toLocalDate()
+
+    /** Un día del diario: la noche que terminó esa mañana (si la hay) y las siestas de ese día. */
+    data class Day(val date: LocalDate, val nights: List<SleepEntry>, val naps: List<SleepEntry>)
+
+    /** Agrupa por el día en que te despertaste; del más reciente al más antiguo. */
+    fun days(all: List<SleepEntry>, zone: ZoneId): List<Day> =
+        all.sortedBy { it.wake }.groupBy { day(it.wake, zone) }.map { (date, list) ->
+            val (naps, nights) = list.partition { isNap(it, all, zone) }
+            Day(date, nights, naps)
+        }.sortedByDescending { it.date }
+
+    data class Summary(
+        val nights: Int, val avgSleepMs: Long, val avgBedMin: Int, val avgWakeMin: Int,
+        val naps: Int, val avgNapMs: Long,
+    )
+
+    /**
+     * Medias de los últimos [days] días: de las noches con hora de acostarse conocida (las siestas
+     * no cuentan para la hora de acostarse ni de levantarse) y, aparte, de las siestas.
+     */
     fun summary(entries: List<SleepEntry>, now: Long, zone: ZoneId, days: Int = 7): Summary? {
-        val recent = entries.filter { it.bedKnown && it.wake <= now && now - it.wake < days * 86_400_000L }
-        if (recent.isEmpty()) return null
+        val inRange = entries.filter { it.wake <= now && now - it.wake < days * 86_400_000L }
+        val naps = inRange.filter { isNap(it, entries, zone) }
+        val recent = inRange.filter { it.bedKnown && it !in naps }
+        if (recent.isEmpty() && naps.isEmpty()) return null
+        if (recent.isEmpty()) return Summary(0, 0, 0, 0, naps.size, naps.sumOf { it.durationMs } / naps.size)
         return Summary(
+            naps = naps.size,
+            avgNapMs = if (naps.isEmpty()) 0L else naps.sumOf { it.durationMs } / naps.size,
             nights = recent.size,
             avgSleepMs = recent.sumOf { it.durationMs } / recent.size,
             avgBedMin = meanClock(recent.map { minuteOfDay(it.bed, zone) }),
@@ -88,10 +137,9 @@ object SleepText {
     private val MONTHS = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 
     /** Fecha de la mañana: "Lunes 15 dic". */
-    fun morning(wake: Long, zone: ZoneId): String {
-        val t = Instant.ofEpochMilli(wake).atZone(zone)
-        return "${DAYS[t.dayOfWeek.value - 1]} ${t.dayOfMonth} ${MONTHS[t.monthValue - 1]}"
-    }
+    fun morning(wake: Long, zone: ZoneId): String = date(SleepPlan.day(wake, zone))
+
+    fun date(d: LocalDate): String = "${DAYS[d.dayOfWeek.value - 1]} ${d.dayOfMonth} ${MONTHS[d.monthValue - 1]}"
 }
 
 /**

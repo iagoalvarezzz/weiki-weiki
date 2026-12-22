@@ -1,7 +1,9 @@
 package com.getulio.waketag
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -81,5 +83,57 @@ class SleepPlanTest {
     @Test
     fun fecha() {
         assertEquals("Martes 15 dic", SleepText.morning(at(15, 7, 55), zone))
+    }
+
+    // --- Siestas ---------------------------------------------------------------------------
+
+    private val manana = SleepEntry(at(14, 23, 30), at(15, 7, 30))
+
+    @Test
+    fun siestaPocoDespuesDeLevantarseSeApunta() {
+        // Antes se descartaba por caer a menos de 4 h del despertar anterior.
+        val e = SleepPlan.entry(lastArmed = at(15, 9, 0), wake = at(15, 9, 40), previous = manana)
+        assertEquals(SleepEntry(at(15, 9, 0), at(15, 9, 40)), e)
+    }
+
+    @Test
+    fun alarmaPuestaTrasLevantarseYAntesDeLas21EsSiesta() {
+        val siesta = SleepEntry(at(15, 15, 10), at(15, 15, 40))
+        assertTrue(SleepPlan.isNap(siesta, listOf(manana, siesta), zone))
+    }
+
+    @Test
+    fun aLas21YaEsNoche() {
+        val noche = SleepEntry(at(15, 21, 0), at(16, 7, 0))
+        assertFalse(SleepPlan.isNap(noche, listOf(manana, noche), zone))
+    }
+
+    @Test
+    fun acostarseDeMadrugadaNoEsSiesta() {
+        // 01:30 es antes de las 21:00, pero ese día aún no te habías levantado.
+        val noche = SleepEntry(at(16, 1, 30), at(16, 9, 0))
+        assertFalse(SleepPlan.isNap(noche, listOf(manana, noche), zone))
+    }
+
+    @Test
+    fun sinDespertarApuntadoEseDiaCuentaDesdeLas12() {
+        val tarde = SleepEntry(at(17, 16, 0), at(17, 16, 30))
+        val manana = SleepEntry(at(17, 9, 0), at(17, 10, 0))
+        assertTrue(SleepPlan.isNap(tarde, listOf(tarde), zone))
+        assertFalse(SleepPlan.isNap(manana, listOf(manana), zone))
+    }
+
+    @Test
+    fun laSiestaVaEnElMismoDiaYNoCuentaParaLaHoraDeAcostarse() {
+        val siesta = SleepEntry(at(15, 15, 10), at(15, 15, 40))
+        val all = listOf(manana, siesta)
+        val day = SleepPlan.days(all, zone).single()
+        assertEquals(listOf(manana), day.nights)
+        assertEquals(listOf(siesta), day.naps)
+        val s = SleepPlan.summary(all, now = at(15, 20, 0), zone = zone)!!
+        assertEquals(1, s.nights)
+        assertEquals("23:30", SleepText.clock(s.avgBedMin))
+        assertEquals(1, s.naps)
+        assertEquals("30 min", SleepText.duration(s.avgNapMs))
     }
 }

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un día del diario: la noche que terminó esa mañana y, debajo, las siestas de ese día. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:background="@drawable/bg_outline"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="20dp">
+
+    <TextView
+        android:id="@+id/tvDate"
+        style="@style/Label" />
+
+    <LinearLayout
+        android:id="@+id/entryList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+</LinearLayout>
