@@ -29,6 +29,9 @@ object SleepPlan {
     /** Sin ningún despertar apuntado ese día, solo cuenta como siesta si se puso desde esta hora (12:00). */
     const val NAP_WITHOUT_MORNING_FROM_MIN = 12 * 60
 
+    /** Una alarma apagada desde esta hora (21:00) hasta medianoche nunca es el despertar de la mañana: siesta. */
+    const val EVENING_WAKE_FROM_MIN = 21 * 60
+
     /**
      * Noche que se apunta al apagar la alarma a las [wake], o null si no hay que apuntar nada.
      * [lastArmed]: última vez que se activó o guardó una alarma. [previous]: última noche apuntada.
@@ -41,12 +44,15 @@ object SleepPlan {
     }
 
     /**
-     * Siesta: alarma puesta antes de las 21:00 después de haberte levantado ese mismo día (hay un
-     * despertar apuntado ese día antes de ponerla). Si ese día no hay ningún despertar apuntado
-     * (te levantaste sin alarma), cuenta como siesta si la pusiste desde las 12:00; antes de esa
-     * hora no se puede distinguir de acostarse de madrugada.
+     * Siesta, en cualquiera de estos casos:
+     *  - la alarma se apagó entre las 21:00 y las 23:59 (nunca es el despertar de la mañana);
+     *  - se puso antes de las 21:00 después de haberte levantado ese mismo día (hay un despertar
+     *    apuntado ese día antes de ponerla);
+     *  - se puso antes de las 21:00 y desde las 12:00, si ese día no hay ningún despertar apuntado
+     *    (te levantaste sin alarma); antes de las 12:00 no se distingue de acostarse de madrugada.
      */
     fun isNap(e: SleepEntry, all: List<SleepEntry>, zone: ZoneId): Boolean {
+        if (minuteOfDay(e.wake, zone) >= EVENING_WAKE_FROM_MIN) return true
         if (!e.bedKnown) return false
         val bed = Instant.ofEpochMilli(e.bed).atZone(zone)
         val bedMin = bed.hour * 60 + bed.minute
@@ -82,10 +88,12 @@ object SleepPlan {
         val naps = inRange.filter { isNap(it, entries, zone) }
         val recent = inRange.filter { it.bedKnown && it !in naps }
         if (recent.isEmpty() && naps.isEmpty()) return null
-        if (recent.isEmpty()) return Summary(0, 0, 0, 0, naps.size, naps.sumOf { it.durationMs } / naps.size)
+        val knownNaps = naps.filter { it.bedKnown }
+        val avgNap = if (knownNaps.isEmpty()) 0L else knownNaps.sumOf { it.durationMs } / knownNaps.size
+        if (recent.isEmpty()) return Summary(0, 0, 0, 0, naps.size, avgNap)
         return Summary(
             naps = naps.size,
-            avgNapMs = if (naps.isEmpty()) 0L else naps.sumOf { it.durationMs } / naps.size,
+            avgNapMs = avgNap,
             nights = recent.size,
             avgSleepMs = recent.sumOf { it.durationMs } / recent.size,
             avgBedMin = meanClock(recent.map { minuteOfDay(it.bed, zone) }),

@@ -136,4 +136,27 @@ class SleepPlanTest {
         assertEquals(1, s.naps)
         assertEquals("30 min", SleepText.duration(s.avgNapMs))
     }
+
+    @Test
+    fun alarmaQueSuenaDeNocheAntesDeMedianocheEsSiesta() {
+        // Puesta después de las 21:00, pero suena a las 22:00 / 23:15: nunca es el despertar.
+        val a = SleepEntry(at(15, 21, 20), at(15, 22, 0))
+        val b = SleepEntry(at(15, 22, 30), at(15, 23, 15))
+        val all = listOf(manana, a, b)
+        assertTrue(SleepPlan.isNap(a, all, zone))
+        assertTrue(SleepPlan.isNap(b, all, zone))
+        assertEquals(listOf(a, b), SleepPlan.days(all, zone).single().naps)
+    }
+
+    @Test
+    fun alarmaDeNocheSinHoraDePonerlaTambienEsSiesta() {
+        val e = SleepEntry(0, at(15, 23, 15))
+        assertTrue(SleepPlan.isNap(e, listOf(manana, e), zone))
+    }
+
+    @Test
+    fun despuesDeMedianocheYaNoCuentaPorLaHoraDeSonar() {
+        val e = SleepEntry(at(15, 23, 0), at(16, 0, 30))
+        assertFalse(SleepPlan.isNap(e, listOf(manana, e), zone))
+    }
 }

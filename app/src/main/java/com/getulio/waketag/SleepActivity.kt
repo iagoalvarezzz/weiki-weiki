@@ -93,8 +93,10 @@ class SleepActivity : Activity() {
             }
             for (e in day.naps) {
                 val v = inflater.inflate(R.layout.item_nap, inner, false)
-                v.findViewById<TextView>(R.id.tvNapDuration).text = "Siesta · ${SleepText.duration(e.durationMs)}"
-                v.findViewById<TextView>(R.id.tvNapTimes).text = "${clock(e.bed)} → ${clock(e.wake)}"
+                v.findViewById<TextView>(R.id.tvNapDuration).text =
+                    "Siesta · " + if (e.bedKnown) SleepText.duration(e.durationMs) else "¿?"
+                v.findViewById<TextView>(R.id.tvNapTimes).text =
+                    (if (e.bedKnown) clock(e.bed) else "¿?") + " → " + clock(e.wake)
                 v.setOnLongClickListener { confirmDelete(e, "esta siesta", zone); true }
                 inner.addView(v)
             }

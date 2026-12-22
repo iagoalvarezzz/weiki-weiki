@@ -91,7 +91,7 @@
             style="@style/Body"
             android:layout_marginTop="20dp"
             android:alpha="0.6"
-            android:text="Acostarse = la última vez que activaste o guardaste una alarma. Despertar = cuando la apagaste con el QR. Una alarma puesta después de levantarte y antes de las 21:00 es una siesta. Las cabezadas (quedarte dormido sin querer) se apuntan a mano. Mantén pulsada una noche, siesta o cabezada para borrarla."
+            android:text="Acostarse = la última vez que activaste o guardaste una alarma. Despertar = cuando la apagaste con el QR. Es una siesta si pones la alarma después de levantarte y antes de las 21:00, o si suena entre las 21:00 y las 23:59. Las cabezadas (quedarte dormido sin querer) se apuntan a mano. Mantén pulsada una noche, siesta o cabezada para borrarla."
             android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>
