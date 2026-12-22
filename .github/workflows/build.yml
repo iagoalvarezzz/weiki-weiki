@@ -10,8 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # para publicar la Release con el APK
+    env:
+      # Número de versión = ejecución del workflow + este desfase. Las versiones publicadas
+      # llegaron a la 0.1.15; el desfase hace que nunca bajen (Android no instala una versión
+      # con número menor encima de otra), aunque el contador de ejecuciones empiece de cero.
+      VERSION_OFFSET: 15
     steps:
       - uses: actions/checkout@v4
+
+      - name: Número de versión
+        run: echo "WAKETAG_BUILD_NUMBER=$((GITHUB_RUN_NUMBER + VERSION_OFFSET))" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,7 +30,20 @@ jobs:
       - name: Pruebas
         run: ./gradlew testDebugUnitTest --no-daemon
 
+      # La clave de firma vive en los secretos del repositorio, no en el código. Las pull
+      # requests (y los forks) no tienen acceso a ellos: compilan con una clave de depuración.
+      - name: Preparar clave de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.WAKETAG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/waketag.keystore"
+            echo "WAKETAG_KEYSTORE_FILE=$RUNNER_TEMP/waketag.keystore" >> "$GITHUB_ENV"
+          fi
+
       - name: Compilar APK
+        env:
+          WAKETAG_KEYSTORE_PASSWORD: ${{ secrets.WAKETAG_KEYSTORE_PASSWORD }}
         run: |
           ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk weiki-weiki.apk
@@ -34,11 +56,17 @@ jobs:
       # Solo desde main: cada build publica una Release nueva marcada como la última.
       # En el móvil: github.com/<usuario>/<repo>/releases/latest -> weiki-weiki.apk
       - name: Publicar Release
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.fork
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="0.1.${{ github.run_number }}"
+          # Sin la clave del proyecto, el APK no se podría instalar encima de las versiones
+          # anteriores: mejor no publicarlo.
+          if [ -z "${WAKETAG_KEYSTORE_FILE:-}" ]; then
+            echo "::error::Faltan los secretos WAKETAG_KEYSTORE_B64 / WAKETAG_KEYSTORE_PASSWORD; no se publica la Release."
+            exit 1
+          fi
+          VERSION="0.1.$WAKETAG_BUILD_NUMBER"
           gh release create "v$VERSION" weiki-weiki.apk \
             --title "weiki-weiki $VERSION" \
             --notes "Commit ${GITHUB_SHA::7}: $(git log -1 --format=%s)" \

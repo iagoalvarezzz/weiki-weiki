@@ -112,7 +112,9 @@ Requisitos: JDK 17 y el SDK de Android 34. Versiones: AGP 8.5.2, Kotlin 1.9.24, 
 
 El APK queda en `app/build/outputs/apk/debug/`. También puedes abrir la carpeta con Android Studio y pulsar Run.
 
-GitHub Actions (`.github/workflows/build.yml`) pasa las pruebas y compila en cada push y pull request. Los push a `main` publican una versión nueva en Releases.
+Un APK compilado en tu ordenador se firma con tu clave de depuración, no con la del proyecto: Android no lo instalará encima de la versión descargada de Releases. Desinstala antes la otra (perderás sus datos) o usa un solo origen.
+
+GitHub Actions (`.github/workflows/build.yml`) pasa las pruebas y compila en cada push y pull request. Los push a `main` publican una versión nueva en Releases, firmada con la clave del proyecto, que se guarda en los secretos del repositorio (`WAKETAG_KEYSTORE_B64` y `WAKETAG_KEYSTORE_PASSWORD`) y nunca en el código.
 
 ### Herramientas
 

@@ -6,3 +6,8 @@ local.properties
 captures/
 __pycache__/
 *.pyc
+
+# Claves de firma: nunca en el repositorio
+*.keystore
+*.jks
+*.p12

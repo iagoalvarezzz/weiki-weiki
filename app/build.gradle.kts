@@ -3,9 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// En GitHub Actions cada build sube el número de versión; así Android acepta la actualización
-// encima de la versión instalada sin desinstalar (y sin perder la configuración).
-val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+// En GitHub Actions cada build sube el número de versión (WAKETAG_BUILD_NUMBER, que calcula el
+// workflow); así Android acepta la actualización encima de la versión instalada sin desinstalar.
+val buildNumber = System.getenv("WAKETAG_BUILD_NUMBER")?.toIntOrNull() ?: 1
 
 android {
     namespace = "com.getulio.waketag"
@@ -19,15 +19,22 @@ android {
         versionName = "0.1.$buildNumber"
     }
 
-    // Clave fija dentro del repo. Sin ella, cada máquina (y cada ejecución de CI) firma con una
-    // clave de depuración distinta y el móvil rechaza instalar una versión encima de otra.
-    // No es un secreto real: solo identifica esta app instalada a mano, fuera de Play.
-    signingConfigs {
-        getByName("debug") {
-            storeFile = file("signing/waketag.keystore")
-            storePassword = "waketag"
-            keyAlias = "waketag"
-            keyPassword = "waketag"
+    // Firma de las versiones publicadas: siempre la misma clave, para que Android acepte cada
+    // actualización encima de la anterior sin desinstalar. La clave no está en el repositorio:
+    // en GitHub Actions llega desde los secretos WAKETAG_KEYSTORE_B64 y WAKETAG_KEYSTORE_PASSWORD
+    // (ver .github/workflows/build.yml). Sin ellos (tu ordenador, o una pull request) se firma
+    // con la clave de depuración de la máquina: el APK funciona, pero no se instala encima de
+    // la versión de Releases.
+    val keystoreFile = System.getenv("WAKETAG_KEYSTORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+    val keystorePassword = System.getenv("WAKETAG_KEYSTORE_PASSWORD")
+    if (keystoreFile != null && !keystorePassword.isNullOrEmpty()) {
+        signingConfigs {
+            getByName("debug") {
+                storeFile = keystoreFile
+                storePassword = keystorePassword
+                keyAlias = "waketag"
+                keyPassword = keystorePassword
+            }
         }
     }
 
