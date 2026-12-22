@@ -63,9 +63,15 @@
             android:textColor="@color/ink"
             android:textSize="14sp" />
 
+        <Button
+            android:id="@+id/btnDoze"
+            style="@style/Pill"
+            android:layout_marginTop="28dp"
+            android:text="+ Apuntar cabezada" />
+
         <TextView
             style="@style/SectionTitle"
-            android:layout_marginTop="40dp"
+            android:layout_marginTop="36dp"
             android:text="Días" />
 
         <LinearLayout
@@ -85,7 +91,7 @@
             style="@style/Body"
             android:layout_marginTop="20dp"
             android:alpha="0.6"
-            android:text="Acostarse = la última vez que activaste o guardaste una alarma. Despertar = cuando la apagaste con el QR. Una alarma puesta después de levantarte y antes de las 21:00 es una siesta. Mantén pulsada una noche o una siesta para borrarla."
+            android:text="Acostarse = la última vez que activaste o guardaste una alarma. Despertar = cuando la apagaste con el QR. Una alarma puesta después de levantarte y antes de las 21:00 es una siesta. Las cabezadas (quedarte dormido sin querer) se apuntan a mano. Mantén pulsada una noche, siesta o cabezada para borrarla."
             android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>
