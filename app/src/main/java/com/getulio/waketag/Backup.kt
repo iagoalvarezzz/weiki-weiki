@@ -28,7 +28,10 @@ object BackupFormat {
     const val VERSION = 1
     const val MIME = "application/json"
 
-    class Invalid(message: String) : Exception(message)
+    enum class Problem { NOT_BACKUP, NEWER, INCOMPLETE, IMPOSSIBLE }
+
+    /** Copia que no se puede importar; la pantalla traduce [problem] al idioma elegido. */
+    class Invalid(val problem: Problem) : Exception(problem.name)
 
     fun fileName(date: java.time.LocalDate): String = "weiki-weiki-$date.json"
 
@@ -71,12 +74,12 @@ object BackupFormat {
         val root = try {
             JSONObject(text)
         } catch (e: JSONException) {
-            throw Invalid("El archivo no es una copia de weiki-weiki")
+            throw Invalid(Problem.NOT_BACKUP)
         }
-        if (root.optString("app") != APP) throw Invalid("El archivo no es una copia de weiki-weiki")
+        if (root.optString("app") != APP) throw Invalid(Problem.NOT_BACKUP)
         val format = root.optInt("format", -1)
-        if (format > VERSION) throw Invalid("La copia es de una versión más nueva de la app: actualízala antes")
-        if (format < 1) throw Invalid("El archivo no es una copia de weiki-weiki")
+        if (format > VERSION) throw Invalid(Problem.NEWER)
+        if (format < 1) throw Invalid(Problem.NOT_BACKUP)
         try {
             val alarms = mutableListOf<AlarmSpec>()
             val tones = mutableMapOf<Int, String>()
@@ -114,20 +117,11 @@ object BackupFormat {
                 exportedAt = root.optLong("exportedAt", 0L),
             )
         } catch (e: JSONException) {
-            throw Invalid("La copia está incompleta o dañada")
+            throw Invalid(Problem.INCOMPLETE)
         } catch (e: IllegalStateException) {
-            throw Invalid("La copia tiene datos imposibles: está dañada")
+            throw Invalid(Problem.IMPOSSIBLE)
         }
     }
-
-    /** Resumen para confirmar antes de restaurar. */
-    fun summary(d: BackupData): String = buildString {
-        append(count(d.alarms.size, "alarma", "alarmas"))
-        append(" · ").append(count(d.sleep.size, "noche o siesta", "noches y siestas"))
-        append(" · ").append(count(d.dozes.size, "cabezada", "cabezadas"))
-    }
-
-    private fun count(n: Int, one: String, many: String) = "$n ${if (n == 1) one else many}"
 
     private inline fun JSONArray.forEachObject(block: (JSONObject) -> Unit) {
         for (i in 0 until length()) block(getJSONObject(i))
@@ -167,7 +161,7 @@ object Backup {
                 val n = s.read(chunk)
                 if (n < 0) break
                 buf.write(chunk, 0, n)
-                if (buf.size() > MAX_BYTES) throw BackupFormat.Invalid("El archivo no es una copia de weiki-weiki")
+                if (buf.size() > MAX_BYTES) throw BackupFormat.Invalid(BackupFormat.Problem.NOT_BACKUP)
             }
             buf.toByteArray()
         }

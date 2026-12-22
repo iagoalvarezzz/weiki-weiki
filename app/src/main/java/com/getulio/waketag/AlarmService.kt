@@ -85,9 +85,15 @@ class AlarmService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // Textos de la notificación en el idioma elegido en Ajustes.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Locales.wrap(newBase))
+    }
+
     override fun onCreate() {
         super.onCreate()
-        val channel = NotificationChannel(CHANNEL_ID, "Alarma", NotificationManager.IMPORTANCE_HIGH).apply {
+        val channel = NotificationChannel(CHANNEL_ID, getString(R.string.channel_alarm), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = getString(R.string.channel_alarm_desc)
             setSound(null, null)
             enableVibration(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -311,12 +317,11 @@ class AlarmService : Service() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val text = if (isMuted()) "Silenciada unos segundos. Escanea el QR para apagarla."
-        else "Escanea el QR para apagarla."
+        val text = getString(if (isMuted()) R.string.ringing_text_muted else R.string.ringing_text)
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_alarm)
             .setColor(getColor(R.color.ink))
-            .setContentTitle("¡Arriba! La alarma está sonando")
+            .setContentTitle(getString(R.string.ringing_title))
             .setContentText(text)
             .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)

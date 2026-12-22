@@ -45,7 +45,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
-        android:contentDescription="Activar alarma"
+        android:contentDescription="@string/enable_alarm"
         android:scaleX="1.25"
         android:scaleY="1.25"
         android:thumbTint="@color/switch_thumb"

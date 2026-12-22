@@ -82,7 +82,8 @@ class SleepPlanTest {
 
     @Test
     fun fecha() {
-        assertEquals("Martes 15 dic", SleepText.morning(at(15, 7, 55), zone))
+        assertEquals("Martes 15 dic", SleepText.morning(at(15, 7, 55), zone, Lang.ES))
+        assertEquals("Tuesday 15 Dec", SleepText.morning(at(15, 7, 55), zone, Lang.EN))
     }
 
     // --- Siestas ---------------------------------------------------------------------------

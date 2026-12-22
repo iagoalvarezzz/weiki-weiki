@@ -27,11 +27,11 @@ object Setup {
 
     /** Lo imprescindible que falta, para el aviso de la pantalla principal. */
     fun missing(c: Context): List<String> = buildList {
-        if (!hasQr(c)) add("el QR")
-        if (!hasCamera(c)) add("la cámara")
-        if (!notificationsOk(c)) add("las notificaciones")
-        if (!exactOk(c)) add("las alarmas exactas")
-        if (!fullScreenOk(c)) add("la pantalla completa")
+        if (!hasQr(c)) add(c.getString(R.string.missing_qr))
+        if (!hasCamera(c)) add(c.getString(R.string.missing_camera))
+        if (!notificationsOk(c)) add(c.getString(R.string.missing_notifications))
+        if (!exactOk(c)) add(c.getString(R.string.missing_exact))
+        if (!fullScreenOk(c)) add(c.getString(R.string.missing_fullscreen))
     }
 
     private fun nm(c: Context): NotificationManager =

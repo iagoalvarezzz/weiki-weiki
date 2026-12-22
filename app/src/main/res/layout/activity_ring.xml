@@ -16,7 +16,7 @@
         android:autoSizeStepGranularity="2sp"
         android:autoSizeTextType="uniform"
         android:gravity="center_vertical"
-        android:text="¡ARRIBA!"
+        android:text="@string/ring_title"
         android:textColor="@color/yellow"
         android:textSize="64sp" />
 
@@ -49,7 +49,7 @@
             android:layout_weight="1"
             android:maxLines="1"
             android:paddingHorizontal="8dp"
-            android:text="Luz"
+            android:text="@string/torch"
             android:textSize="13sp" />
 
         <Button
@@ -59,19 +59,19 @@
             android:layout_weight="2"
             android:maxLines="1"
             android:paddingHorizontal="8dp"
-            android:text="Silenciar 30 s (3)"
+            android:text="@string/mute_default"
             android:textSize="13sp" />
     </LinearLayout>
 
     <Button
         android:id="@+id/btnCameraPerm"
         style="@style/Pill.Yellow"
-        android:text="Dar permiso de cámara"
+        android:text="@string/allow_camera"
         android:visibility="gone" />
 
     <Button
         android:id="@+id/btnManualOff"
         style="@style/Pill.Yellow"
-        android:text="Apagar (no hay QR configurado)"
+        android:text="@string/stop_without_qr"
         android:visibility="gone" />
 </LinearLayout>

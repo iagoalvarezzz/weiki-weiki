@@ -1,6 +1,5 @@
 package com.getulio.waketag
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.media.AudioAttributes
@@ -23,7 +22,7 @@ import java.time.LocalTime
 import java.time.ZonedDateTime
 
 /** Pantalla principal: próxima alarma y lista de alarmas. QR y permisos van en SettingsActivity. */
-class MainActivity : Activity() {
+class MainActivity : LocalizedActivity() {
 
     private lateinit var alarmList: LinearLayout
     private lateinit var tvEmpty: TextView
@@ -104,7 +103,7 @@ class MainActivity : Activity() {
             tvDays.alpha = tvTime.alpha
 
             tvTime.text = AlarmText.hhmm(alarm.hour, alarm.minute)
-            tvDays.text = AlarmText.days(alarm, now)
+            tvDays.text = AlarmText.days(alarm, now, lang)
             sw.isChecked = alarm.enabled
             sw.setOnCheckedChangeListener { button, checked ->
                 if (checked && !canEnable()) {
@@ -133,18 +132,18 @@ class MainActivity : Activity() {
 
         var tone = existing?.let { Prefs.tone(this, it.id) } ?: Tones.DEFAULT
         val btnTone = view.findViewById<Button>(R.id.btnTone)
-        btnTone.text = "Tono: " + Tones.name(this, tone)
+        btnTone.text = getString(R.string.tone_label, Tones.name(this, tone))
         btnTone.setOnClickListener {
             chooseTone(tone) { picked ->
                 tone = picked
-                btnTone.text = "Tono: " + Tones.name(this, picked)
+                btnTone.text = getString(R.string.tone_label, Tones.name(this, picked))
             }
         }
 
         val builder = AlertDialog.Builder(this)
-            .setTitle(if (existing == null) "Nueva alarma" else "Editar alarma")
+            .setTitle(if (existing == null) R.string.new_alarm else R.string.edit_alarm)
             .setView(view)
-            .setPositiveButton("Guardar") { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 var days = 0
                 boxes.forEachIndexed { i, box -> if (box.isChecked) days = days or (1 shl i) }
                 // Al guardar, la alarma queda activada (como en el reloj del móvil) si se puede.
@@ -158,9 +157,9 @@ class MainActivity : Activity() {
                 Prefs.setTone(this, alarm.id, tone)
                 saveAlarm(alarm)
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(R.string.cancel, null)
         if (existing != null) {
-            builder.setNeutralButton("Eliminar") { _, _ ->
+            builder.setNeutralButton(R.string.delete) { _, _ ->
                 Prefs.deleteAlarm(this, existing.id)
                 reschedule()
             }
@@ -173,10 +172,10 @@ class MainActivity : Activity() {
     /** Lista de tonos con escucha previa al tocar cada uno. [done] recibe el valor elegido. */
     private fun chooseTone(current: String, done: (String) -> Unit) {
         val values = Tones.BUILT_IN.map { Tones.builtIn(it.key) } + Tones.SYSTEM
-        val labels = Tones.BUILT_IN.map { it.name } + "Tono de alarma del sistema" + "Otro tono del móvil…"
+        val labels = Tones.BUILT_IN.map { getString(it.nameRes) } + getString(R.string.tone_system) + getString(R.string.tone_other)
         var selected = values.indexOf(current).let { if (it < 0 && current.startsWith("uri:")) -1 else it }
         val dialog = AlertDialog.Builder(this)
-            .setTitle("Tono")
+            .setTitle(R.string.tone_title)
             .setSingleChoiceItems(labels.toTypedArray(), selected) { d, which ->
                 if (which == values.size) {
                     // Selector del sistema: devuelve el tono en onActivityResult.
@@ -186,22 +185,22 @@ class MainActivity : Activity() {
                         .putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM)
                         .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
                         .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, false)
-                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Tono de la alarma")
+                        .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, getString(R.string.tone_picker_title))
                     if (current.startsWith("uri:")) {
                         i.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(current.removePrefix("uri:")))
                     }
                     try {
                         startActivityForResult(i, RC_PICK_TONE)
                     } catch (e: Exception) {
-                        toast("Este móvil no tiene selector de tonos")
+                        toast(getString(R.string.no_tone_picker))
                     }
                     return@setSingleChoiceItems
                 }
                 selected = which
                 playPreview(values[which])
             }
-            .setPositiveButton("Elegir") { _, _ -> if (selected in values.indices) done(values[selected]) }
-            .setNegativeButton("Cancelar", null)
+            .setPositiveButton(R.string.choose) { _, _ -> if (selected in values.indices) done(values[selected]) }
+            .setNegativeButton(R.string.cancel, null)
             .create()
         dialog.setOnDismissListener { stopPreview() }
         dialog.show()
@@ -226,7 +225,7 @@ class MainActivity : Activity() {
             preview = mp
         } catch (e: Exception) {
             mp.release()
-            toast("No se puede reproducir este tono")
+            toast(getString(R.string.cannot_play_tone))
         }
     }
 
@@ -266,7 +265,7 @@ class MainActivity : Activity() {
         if (alarm.enabled) {
             val from = ZonedDateTime.now()
             alarm.nextTrigger(from)?.let {
-                toast("Sonará dentro de ${AlarmText.until(it - from.toInstant().toEpochMilli())}")
+                toast(getString(R.string.rings_in, AlarmText.until(it - from.toInstant().toEpochMilli())))
             }
         }
     }
@@ -274,11 +273,11 @@ class MainActivity : Activity() {
     /** Sin QR guardado o sin cámara no se podría apagar: no se deja activar ninguna alarma. */
     private fun canEnable(): Boolean {
         if (!Setup.hasQr(this)) {
-            toast("Primero guarda tu QR en Ajustes")
+            toast(getString(R.string.save_qr_first))
             return false
         }
         if (!Setup.hasCamera(this)) {
-            toast("Primero da permiso de cámara en Ajustes: sin él no podrías apagarla")
+            toast(getString(R.string.camera_first))
             return false
         }
         return true
@@ -296,13 +295,16 @@ class MainActivity : Activity() {
         val next = AlarmScheduler.nextTrigger(this)?.trigger
         if (next == null) {
             tvNextTime.text = "--:--"
-            tvNextIn.text = "Ninguna activada"
+            tvNextIn.text = getString(R.string.none_enabled)
         } else {
             val now = ZonedDateTime.now()
             val t = java.time.Instant.ofEpochMilli(next).atZone(now.zone)
             tvNextTime.text = AlarmText.hhmm(t.hour, t.minute)
-            tvNextIn.text = AlarmText.dayWord(next, now).replaceFirstChar { it.uppercase() } +
-                " · quedan " + AlarmText.until(next - now.toInstant().toEpochMilli())
+            tvNextIn.text = getString(
+                R.string.next_in,
+                AlarmText.dayWord(next, now, lang).replaceFirstChar { it.uppercase() },
+                AlarmText.until(next - now.toInstant().toEpochMilli()),
+            )
         }
     }
 
@@ -311,8 +313,8 @@ class MainActivity : Activity() {
         tvWarning.visibility = if (missing.isEmpty()) View.GONE else View.VISIBLE
         if (missing.isNotEmpty()) {
             val list = if (missing.size == 1) missing[0]
-            else missing.dropLast(1).joinToString(", ") + " y " + missing.last()
-            tvWarning.text = "⚠  Falta configurar $list. Toca aquí para arreglarlo."
+            else missing.dropLast(1).joinToString(", ") + getString(R.string.list_and) + missing.last()
+            tvWarning.text = getString(R.string.setup_missing, list)
         }
     }
 

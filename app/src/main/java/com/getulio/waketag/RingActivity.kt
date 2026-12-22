@@ -1,7 +1,6 @@
 package com.getulio.waketag
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
@@ -24,7 +23,7 @@ import com.journeyapps.barcodescanner.DecoratedBarcodeView
 import com.journeyapps.barcodescanner.DefaultDecoderFactory
 
 /** Pantalla que se muestra sobre el bloqueo mientras suena la alarma. Solo se cierra al leer el QR correcto. */
-class RingActivity : Activity() {
+class RingActivity : LocalizedActivity() {
 
     private lateinit var barcodeView: DecoratedBarcodeView
     private lateinit var tvStatus: TextView
@@ -54,7 +53,7 @@ class RingActivity : Activity() {
                 success()
             } else {
                 lastWrongAt = System.currentTimeMillis()
-                tvStatus.text = "Ese QR no es el correcto"
+                tvStatus.text = getString(R.string.wrong_qr)
             }
         }
     }
@@ -81,7 +80,7 @@ class RingActivity : Activity() {
         btnTorch.setOnClickListener {
             torchOn = !torchOn
             if (torchOn) barcodeView.setTorchOn() else barcodeView.setTorchOff()
-            btnTorch.text = if (torchOn) "Apagar luz" else "Luz"
+            btnTorch.setText(if (torchOn) R.string.torch_off else R.string.torch)
         }
 
         btnMute.setOnClickListener {
@@ -175,10 +174,10 @@ class RingActivity : Activity() {
         val left = Prefs.MAX_MUTES - Prefs.muteUsed(this)
         if (until > now) {
             btnMute.isEnabled = false
-            btnMute.text = "Silenciada: ${(until - now + 999L) / 1000L} s"
+            btnMute.text = getString(R.string.muted_for, (until - now + 999L) / 1000L)
         } else {
             btnMute.isEnabled = left > 0
-            btnMute.text = "Silenciar 30 s ($left)"
+            btnMute.text = getString(R.string.mute_left, left)
         }
         val noSecret = Prefs.secret(this).isBlank()
         val camera = hasCamera()
@@ -186,9 +185,9 @@ class RingActivity : Activity() {
         btnCameraPerm.visibility = if (camera) View.GONE else View.VISIBLE
         if (now - lastWrongAt > 2_500L) {
             tvStatus.text = when {
-                noSecret -> "No hay QR configurado"
-                !camera -> "Falta el permiso de cámara"
-                else -> "Escanea el QR para apagar la alarma"
+                noSecret -> getString(R.string.no_qr_configured)
+                !camera -> getString(R.string.camera_missing)
+                else -> getString(R.string.scan_to_stop)
             }
         }
     }
@@ -208,7 +207,7 @@ class RingActivity : Activity() {
         // El estado se limpia aquí, de forma síncrona, para que MainActivity no reabra esta pantalla al volver.
         Prefs.clearRingState(this)
         sendToService(AlarmService.ACTION_STOP)
-        Toast.makeText(this, "Alarma apagada", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.alarm_stopped, Toast.LENGTH_SHORT).show()
         finish()
     }
 

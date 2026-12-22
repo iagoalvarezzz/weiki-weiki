@@ -21,7 +21,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="L"
+                android:text="@string/day0"
                 android:textSize="12sp" />
 
             <CheckBox
@@ -29,7 +29,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="M"
+                android:text="@string/day1"
                 android:textSize="12sp" />
 
             <CheckBox
@@ -37,7 +37,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="X"
+                android:text="@string/day2"
                 android:textSize="12sp" />
 
             <CheckBox
@@ -45,7 +45,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="J"
+                android:text="@string/day3"
                 android:textSize="12sp" />
 
             <CheckBox
@@ -53,7 +53,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="V"
+                android:text="@string/day4"
                 android:textSize="12sp" />
 
             <CheckBox
@@ -61,7 +61,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="S"
+                android:text="@string/day5"
                 android:textSize="12sp" />
 
             <CheckBox
@@ -69,7 +69,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="D"
+                android:text="@string/day6"
                 android:textSize="12sp" />
     </LinearLayout>
 
@@ -77,7 +77,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="Sin días marcados, suena una sola vez y se desactiva."
+        android:text="@string/one_shot_hint"
         android:textSize="13sp" />
 
     <Button

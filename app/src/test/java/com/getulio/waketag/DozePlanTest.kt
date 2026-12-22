@@ -21,7 +21,7 @@ class DozePlanTest {
     @Test
     fun sugerenciasPrimeroLasTuyasSinRepetir() {
         val mine = listOf(Doze(at(14, 10, 0), 5, "En clase"), Doze(at(15, 10, 0), 5, "Conduciendo"))
-        val s = DozePlan.suggestions(mine)
+        val s = DozePlan.suggestions(mine, Lang.ES)
         assertEquals("Conduciendo", s[0])
         assertEquals("En clase", s[1])
         assertEquals(1, s.count { it == "En clase" })

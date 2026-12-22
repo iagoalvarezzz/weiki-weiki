@@ -159,6 +159,22 @@ object Prefs {
         sp(c).edit().putInt("muteUsed", muteUsed(c) + 1).putLong("muteUntil", until).commit()
     }
 
+    /**
+     * Idioma elegido (Locales.AUTO, ES o EN). Quien ya usaba la app antes de que hubiera inglés
+     * (tiene QR guardado) sigue en español aunque el móvil esté en otro idioma.
+     */
+    fun language(c: Context): String {
+        val prefs = sp(c)
+        prefs.getString("language", null)?.let { if (it in Locales.ALL) return it }
+        val initial = if (prefs.getString("secret", "").isNullOrBlank()) Locales.AUTO else Locales.ES
+        prefs.edit().putString("language", initial).commit()
+        return initial
+    }
+
+    fun setLanguage(c: Context, value: String) {
+        sp(c).edit().putString("language", value.takeIf { it in Locales.ALL } ?: Locales.AUTO).commit()
+    }
+
     /** Última vez que se exportó una copia de seguridad (epoch ms); 0 si nunca. */
     fun lastBackupAt(c: Context): Long = sp(c).getLong("lastBackupAt", 0L)
 

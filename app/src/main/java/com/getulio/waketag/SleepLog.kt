@@ -141,13 +141,20 @@ object SleepText {
 
     fun clock(minuteOfDay: Int): String = AlarmText.hhmm(minuteOfDay / 60, minuteOfDay % 60)
 
-    private val DAYS = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
-    private val MONTHS = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
+    private val DAYS = mapOf(
+        Lang.ES to listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"),
+        Lang.EN to listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+    )
+    private val MONTHS = mapOf(
+        Lang.ES to listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"),
+        Lang.EN to listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+    )
 
-    /** Fecha de la mañana: "Lunes 15 dic". */
-    fun morning(wake: Long, zone: ZoneId): String = date(SleepPlan.day(wake, zone))
+    /** Fecha de la mañana: "Lunes 15 dic" / "Monday 15 Dec". */
+    fun morning(wake: Long, zone: ZoneId, lang: Lang): String = date(SleepPlan.day(wake, zone), lang)
 
-    fun date(d: LocalDate): String = "${DAYS[d.dayOfWeek.value - 1]} ${d.dayOfMonth} ${MONTHS[d.monthValue - 1]}"
+    fun date(d: LocalDate, lang: Lang): String =
+        "${DAYS.getValue(lang)[d.dayOfWeek.value - 1]} ${d.dayOfMonth} ${MONTHS.getValue(lang)[d.monthValue - 1]}"
 }
 
 /**

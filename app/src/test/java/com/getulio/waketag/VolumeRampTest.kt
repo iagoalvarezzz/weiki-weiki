@@ -51,7 +51,8 @@ class VolumeRampTest {
 
     @Test
     fun textos() {
-        assertEquals("Al máximo desde el primer segundo", VolumeRamp.label(0))
-        assertEquals("Llega al máximo en 45 s", VolumeRamp.label(45))
+        assertEquals("Al máximo desde el primer segundo", VolumeRamp.label(0, Lang.ES))
+        assertEquals("Llega al máximo en 45 s", VolumeRamp.label(45, Lang.ES))
+        assertEquals("Reaches full volume in 45 s", VolumeRamp.label(45, Lang.EN))
     }
 }

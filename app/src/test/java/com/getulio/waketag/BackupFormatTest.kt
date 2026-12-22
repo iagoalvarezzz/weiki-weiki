@@ -1,7 +1,6 @@
 package com.getulio.waketag
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 
@@ -20,14 +19,14 @@ class BackupFormatTest {
         exportedAt = 1_766_400_000_000L,
     )
 
-    private fun invalid(text: String): String {
+    private fun invalid(text: String): BackupFormat.Problem? {
         try {
             BackupFormat.decode(text)
         } catch (e: BackupFormat.Invalid) {
-            return e.message.orEmpty()
+            return e.problem
         }
         fail("se esperaba una copia inválida")
-        return ""
+        return null
     }
 
     @Test
@@ -52,29 +51,24 @@ class BackupFormatTest {
 
     @Test
     fun rejectsOtherFiles() {
-        assertTrue(invalid("hola").contains("no es una copia"))
-        assertTrue(invalid("{\"app\":\"otra\",\"format\":1}").contains("no es una copia"))
-        assertTrue(invalid("[]").contains("no es una copia"))
+        assertEquals(BackupFormat.Problem.NOT_BACKUP, invalid("hola"))
+        assertEquals(BackupFormat.Problem.NOT_BACKUP, invalid("{\"app\":\"otra\",\"format\":1}"))
+        assertEquals(BackupFormat.Problem.NOT_BACKUP, invalid("[]"))
     }
 
     @Test
     fun rejectsNewerFormat() {
         val text = BackupFormat.encode(sample).replace("\"format\": 1", "\"format\": 2")
-        assertTrue(invalid(text).contains("versión más nueva"))
+        assertEquals(BackupFormat.Problem.NEWER, invalid(text))
     }
 
     @Test
     fun rejectsDamagedData() {
         val base = BackupFormat.encode(sample)
-        assertTrue(invalid(base.replace("\"hour\": 7", "\"hour\": 25")).contains("imposibles"))
-        assertTrue(invalid(base.replace("\"id\": 2", "\"id\": 1")).contains("imposibles"))
-        assertTrue(invalid(base.replace("\"alarms\"", "\"alarmas\"")).contains("incompleta"))
-        assertTrue(invalid(base.replace("\"minutes\": 15", "\"minutes\": 0")).contains("imposibles"))
-    }
-
-    @Test
-    fun summaryCountsItems() {
-        assertEquals("2 alarmas · 2 noches y siestas · 1 cabezada", BackupFormat.summary(sample))
+        assertEquals(BackupFormat.Problem.IMPOSSIBLE, invalid(base.replace("\"hour\": 7", "\"hour\": 25")))
+        assertEquals(BackupFormat.Problem.IMPOSSIBLE, invalid(base.replace("\"id\": 2", "\"id\": 1")))
+        assertEquals(BackupFormat.Problem.INCOMPLETE, invalid(base.replace("\"alarms\"", "\"alarmas\"")))
+        assertEquals(BackupFormat.Problem.IMPOSSIBLE, invalid(base.replace("\"minutes\": 15", "\"minutes\": 0")))
     }
 
     @Test

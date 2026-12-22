@@ -30,6 +30,8 @@ object VolumeRamp {
     fun done(elapsedMs: Long, rampSeconds: Int): Boolean = gain(elapsedMs, rampSeconds) >= 1f
 
     /** Texto del ajuste, p. ej. "Llega al máximo en 30 s". */
-    fun label(rampSeconds: Int): String =
-        if (rampSeconds <= 0) "Al máximo desde el primer segundo" else "Llega al máximo en $rampSeconds s"
+    fun label(rampSeconds: Int, lang: Lang): String = when (lang) {
+        Lang.ES -> if (rampSeconds <= 0) "Al máximo desde el primer segundo" else "Llega al máximo en $rampSeconds s"
+        Lang.EN -> if (rampSeconds <= 0) "Full volume from the first second" else "Reaches full volume in $rampSeconds s"
+    }
 }

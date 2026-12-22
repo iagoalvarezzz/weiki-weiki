@@ -1,6 +1,5 @@
 package com.getulio.waketag
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.widget.ArrayAdapter
@@ -20,7 +19,7 @@ import android.widget.TextView
 import java.time.ZoneId
 
 /** Diario de sueño: media de la última semana y lista de noches, de la más reciente a la más antigua. */
-class SleepActivity : Activity() {
+class SleepActivity : LocalizedActivity() {
 
     private lateinit var list: LinearLayout
     private lateinit var tvEmpty: TextView
@@ -50,20 +49,23 @@ class SleepActivity : Activity() {
         val dozesByDay = DozePlan.byDay(dozes, zone)
 
         val s = SleepPlan.summary(entries, System.currentTimeMillis(), zone)
-        val napLine = if (s == null || s.naps == 0) "" else
-            "\n${s.naps} ${if (s.naps == 1) "siesta" else "siestas"} · ${SleepText.duration(s.avgNapMs)} de media"
+        val napLine = if (s == null || s.naps == 0) "" else "\n" + getString(
+            R.string.on_average, resources.getQuantityString(R.plurals.naps_count, s.naps, s.naps),
+            SleepText.duration(s.avgNapMs),
+        )
         val d = DozePlan.summary(dozes, System.currentTimeMillis())
-        val dozeLine = if (d == null) "" else
-            "\n${d.count} ${if (d.count == 1) "cabezada" else "cabezadas"} · ${DozePlan.durationLabel(d.avgMinutes)} de media" +
-                (d.topActivity?.let { "\nSobre todo: ${it.lowercase()}" } ?: "")
+        val dozeLine = if (d == null) "" else "\n" + getString(
+            R.string.on_average, resources.getQuantityString(R.plurals.dozes_count, d.count, d.count),
+            DozePlan.durationLabel(d.avgMinutes),
+        ) + (d.topActivity?.let { "\n" + getString(R.string.top_activity, it.lowercase()) } ?: "")
         if (s == null || s.nights == 0) {
             tvAvg.text = "--"
-            tvAvgDetail.text = "Sin noches completas esta semana$napLine$dozeLine"
+            tvAvgDetail.text = getString(R.string.no_full_nights) + napLine + dozeLine
         } else {
             tvAvg.text = SleepText.duration(s.avgSleepMs)
-            tvAvgDetail.text = "Te acuestas a las ${SleepText.clock(s.avgBedMin)}\n" +
-                "Te levantas a las ${SleepText.clock(s.avgWakeMin)}\n" +
-                "${s.nights} ${if (s.nights == 1) "noche" else "noches"}$napLine$dozeLine"
+            tvAvgDetail.text = getString(R.string.bed_avg, SleepText.clock(s.avgBedMin)) + "\n" +
+                getString(R.string.wake_avg, SleepText.clock(s.avgWakeMin)) + "\n" +
+                resources.getQuantityString(R.plurals.nights_count, s.nights, s.nights) + napLine + dozeLine
         }
 
         list.removeAllViews()
@@ -76,7 +78,7 @@ class SleepActivity : Activity() {
         for (date in allDates) {
             val day = sleepDays[date] ?: SleepPlan.Day(date, emptyList(), emptyList())
             val card = inflater.inflate(R.layout.item_day, list, false)
-            card.findViewById<TextView>(R.id.tvDate).text = SleepText.date(day.date)
+            card.findViewById<TextView>(R.id.tvDate).text = SleepText.date(day.date, lang)
             val inner = card.findViewById<LinearLayout>(R.id.entryList)
 
             for (e in day.nights) {
@@ -85,24 +87,24 @@ class SleepActivity : Activity() {
                     v.findViewById<TextView>(R.id.tvDuration).text = SleepText.duration(e.durationMs)
                     v.findViewById<TextView>(R.id.tvTimes).text = "${clock(e.bed)} → ${clock(e.wake)}"
                 } else {
-                    v.findViewById<TextView>(R.id.tvDuration).text = "¿?"
-                    v.findViewById<TextView>(R.id.tvTimes).text = "Sin hora de acostarse → ${clock(e.wake)}"
+                    v.findViewById<TextView>(R.id.tvDuration).text = getString(R.string.unknown)
+                    v.findViewById<TextView>(R.id.tvTimes).text = getString(R.string.no_bedtime, clock(e.wake))
                 }
-                v.setOnLongClickListener { confirmDelete(e, "esta noche", zone); true }
+                v.setOnLongClickListener { confirmDelete(e, R.string.delete_night_q, zone); true }
                 inner.addView(v)
             }
             for (e in day.naps) {
                 val v = inflater.inflate(R.layout.item_nap, inner, false)
                 v.findViewById<TextView>(R.id.tvNapDuration).text =
-                    "Siesta · " + if (e.bedKnown) SleepText.duration(e.durationMs) else "¿?"
+                    getString(R.string.nap_label, if (e.bedKnown) SleepText.duration(e.durationMs) else getString(R.string.unknown))
                 v.findViewById<TextView>(R.id.tvNapTimes).text =
-                    (if (e.bedKnown) clock(e.bed) else "¿?") + " → " + clock(e.wake)
-                v.setOnLongClickListener { confirmDelete(e, "esta siesta", zone); true }
+                    (if (e.bedKnown) clock(e.bed) else getString(R.string.unknown)) + " → " + clock(e.wake)
+                v.setOnLongClickListener { confirmDelete(e, R.string.delete_nap_q, zone); true }
                 inner.addView(v)
             }
             for (dz in dozesByDay[date].orEmpty()) {
                 val v = inflater.inflate(R.layout.item_doze, inner, false)
-                v.findViewById<TextView>(R.id.tvDozeDuration).text = "Cabezada · ${DozePlan.durationLabel(dz.minutes)}"
+                v.findViewById<TextView>(R.id.tvDozeDuration).text = getString(R.string.doze_label, DozePlan.durationLabel(dz.minutes))
                 v.findViewById<TextView>(R.id.tvDozeTime).text = clock(dz.start)
                 v.findViewById<TextView>(R.id.tvDozeActivity).apply {
                     text = dz.activity
@@ -110,13 +112,13 @@ class SleepActivity : Activity() {
                 }
                 v.setOnLongClickListener {
                     AlertDialog.Builder(this)
-                        .setTitle("¿Borrar esta cabezada?")
-                        .setMessage("${SleepText.date(date)} · ${clock(dz.start)}")
-                        .setPositiveButton("Borrar") { _, _ ->
+                        .setTitle(R.string.delete_doze_q)
+                        .setMessage("${SleepText.date(date, lang)} · ${clock(dz.start)}")
+                        .setPositiveButton(R.string.remove) { _, _ ->
                             DozeLog.delete(this, dz)
                             render()
                         }
-                        .setNegativeButton("Cancelar", null)
+                        .setNegativeButton(R.string.cancel, null)
                         .show()
                     true
                 }
@@ -145,13 +147,13 @@ class SleepActivity : Activity() {
         rbOther.setOnClickListener {
             DatePickerDialog(this, { _, y, m, d ->
                 otherDate = LocalDate.of(y, m + 1, d)
-                rbOther.text = SleepText.date(otherDate)
+                rbOther.text = SleepText.date(otherDate, lang)
             }, otherDate.year, otherDate.monthValue - 1, otherDate.dayOfMonth).apply {
                 datePicker.maxDate = System.currentTimeMillis()
             }.show()
         }
 
-        val suggestions = DozePlan.suggestions(DozeLog.read(this))
+        val suggestions = DozePlan.suggestions(DozeLog.read(this), lang)
         etActivity.setAdapter(ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, suggestions))
         etActivity.setOnClickListener { etActivity.showDropDown() }
 
@@ -162,9 +164,9 @@ class SleepActivity : Activity() {
         np.wrapSelectorWheel = false
 
         AlertDialog.Builder(this)
-            .setTitle("Cabezada")
+            .setTitle(R.string.doze_title)
             .setView(view)
-            .setPositiveButton("Guardar") { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 val date = when {
                     rbOther.isChecked -> otherDate
                     rbYesterday.isChecked -> LocalDate.now().minusDays(1)
@@ -172,25 +174,25 @@ class SleepActivity : Activity() {
                 }
                 val start = date.atTime(tp.hour, tp.minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
                 if (start > System.currentTimeMillis()) {
-                    Toast.makeText(this, "Esa hora todavía no ha llegado", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, R.string.not_yet, Toast.LENGTH_LONG).show()
                     return@setPositiveButton
                 }
                 DozeLog.add(this, Doze(start, DozePlan.DURATIONS[np.value], etActivity.text.toString().trim()))
                 render()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun confirmDelete(e: SleepEntry, what: String, zone: ZoneId) {
+    private fun confirmDelete(e: SleepEntry, title: Int, zone: ZoneId) {
         AlertDialog.Builder(this)
-            .setTitle("¿Borrar $what?")
-            .setMessage(SleepText.morning(e.wake, zone))
-            .setPositiveButton("Borrar") { _, _ ->
+            .setTitle(title)
+            .setMessage(SleepText.morning(e.wake, zone, lang))
+            .setPositiveButton(R.string.remove) { _, _ ->
                 SleepLog.delete(this, e)
                 render()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 }

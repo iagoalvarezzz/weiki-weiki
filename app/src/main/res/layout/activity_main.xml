@@ -32,7 +32,7 @@
                 android:layout_marginTop="0dp"
                 android:minHeight="44dp"
                 android:paddingHorizontal="18dp"
-                android:text="Ajustes"
+                android:text="@string/settings"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -53,7 +53,7 @@
         <TextView
             style="@style/Label"
             android:layout_marginTop="40dp"
-            android:text="Próxima alarma" />
+            android:text="@string/next_alarm" />
 
         <TextView
             android:id="@+id/tvNextTime"
@@ -80,7 +80,7 @@
         <TextView
             style="@style/SectionTitle"
             android:layout_marginTop="44dp"
-            android:text="Alarmas" />
+            android:text="@string/alarms" />
 
         <!-- Una tarjeta (item_alarm.xml) por alarma; se rellena desde MainActivity. -->
         <LinearLayout
@@ -93,18 +93,18 @@
             android:id="@+id/tvEmpty"
             style="@style/Body"
             android:layout_marginTop="10dp"
-            android:text="Todavía no hay alarmas."
+            android:text="@string/no_alarms"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btnAddAlarm"
             style="@style/Pill"
             android:layout_marginTop="16dp"
-            android:text="+ Añadir alarma" />
+            android:text="@string/add_alarm" />
 
         <Button
             android:id="@+id/btnSleep"
             style="@style/Pill.Outline"
-            android:text="Diario de sueño" />
+            android:text="@string/sleep_diary" />
     </LinearLayout>
 </ScrollView>

@@ -25,13 +25,13 @@
                 android:layout_marginTop="0dp"
                 android:minHeight="42dp"
                 android:paddingHorizontal="16dp"
-                android:text="← Volver"
+                android:text="@string/back"
                 android:textSize="14sp" />
 
             <TextView
                 style="@style/Display"
                 android:layout_marginStart="14dp"
-                android:text="Diario"
+                android:text="@string/diary_title"
                 android:textSize="34sp" />
         </LinearLayout>
 
@@ -40,7 +40,7 @@
             android:id="@+id/tvAvgLabel"
             style="@style/Label"
             android:layout_marginTop="40dp"
-            android:text="Media · últimos 7 días" />
+            android:text="@string/avg_last_7" />
 
         <TextView
             android:id="@+id/tvAvg"
@@ -67,12 +67,12 @@
             android:id="@+id/btnDoze"
             style="@style/Pill"
             android:layout_marginTop="28dp"
-            android:text="+ Apuntar cabezada" />
+            android:text="@string/add_doze" />
 
         <TextView
             style="@style/SectionTitle"
             android:layout_marginTop="36dp"
-            android:text="Días" />
+            android:text="@string/days" />
 
         <LinearLayout
             android:id="@+id/nightList"
@@ -84,14 +84,14 @@
             android:id="@+id/tvEmpty"
             style="@style/Body"
             android:layout_marginTop="10dp"
-            android:text="Todavía no hay noches. Se apuntan solas: al irte a dormir, activa (o guarda) la alarma; al día siguiente, apágala con el QR."
+            android:text="@string/no_nights"
             android:visibility="gone" />
 
         <TextView
             style="@style/Body"
             android:layout_marginTop="20dp"
             android:alpha="0.6"
-            android:text="Acostarse = la última vez que activaste o guardaste una alarma. Despertar = cuando la apagaste con el QR. Es una siesta si pones la alarma después de levantarte y antes de las 21:00, o si suena entre las 21:00 y las 23:59. Las cabezadas (quedarte dormido sin querer) se apuntan a mano. Mantén pulsada una noche, siesta o cabezada para borrarla."
+            android:text="@string/diary_help"
             android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

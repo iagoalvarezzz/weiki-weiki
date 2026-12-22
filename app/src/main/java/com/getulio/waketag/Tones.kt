@@ -13,14 +13,14 @@ import android.net.Uri
  * Si el elegido no se puede leer, AlarmService prueba el del sistema y, en último caso, un pitido.
  */
 object Tones {
-    data class BuiltIn(val key: String, val name: String, val res: Int)
+    data class BuiltIn(val key: String, val nameRes: Int, val res: Int)
 
     val BUILT_IN = listOf(
-        BuiltIn("marimba", "Marimba", R.raw.tone_marimba),
-        BuiltIn("campanitas", "Campanitas", R.raw.tone_campanitas),
-        BuiltIn("kalimba", "Kalimba", R.raw.tone_kalimba),
-        BuiltIn("piano", "Piano eléctrico", R.raw.tone_piano),
-        BuiltIn("digital", "Digital", R.raw.tone_digital),
+        BuiltIn("marimba", R.string.tone_marimba, R.raw.tone_marimba),
+        BuiltIn("campanitas", R.string.tone_campanitas, R.raw.tone_campanitas),
+        BuiltIn("kalimba", R.string.tone_kalimba, R.raw.tone_kalimba),
+        BuiltIn("piano", R.string.tone_piano, R.raw.tone_piano),
+        BuiltIn("digital", R.string.tone_digital, R.raw.tone_digital),
     )
 
     const val SYSTEM = "system"
@@ -37,12 +37,14 @@ object Tones {
     }
 
     fun name(c: Context, value: String): String = when {
-        value.startsWith("builtin:") -> BUILT_IN.firstOrNull { "builtin:" + it.key == value }?.name ?: "Marimba"
+        value.startsWith("builtin:") ->
+            c.getString((BUILT_IN.firstOrNull { "builtin:" + it.key == value } ?: BUILT_IN[0]).nameRes)
         value.startsWith("uri:") -> try {
-            RingtoneManager.getRingtone(c, Uri.parse(value.removePrefix("uri:")))?.getTitle(c) ?: "Tono del móvil"
+            RingtoneManager.getRingtone(c, Uri.parse(value.removePrefix("uri:")))?.getTitle(c)
+                ?: c.getString(R.string.tone_phone)
         } catch (e: Exception) {
-            "Tono del móvil"
+            c.getString(R.string.tone_phone)
         }
-        else -> "Tono de alarma del sistema"
+        else -> c.getString(R.string.tone_system)
     }
 }

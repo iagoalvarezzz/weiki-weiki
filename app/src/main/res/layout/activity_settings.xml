@@ -25,26 +25,26 @@
                 android:layout_marginTop="0dp"
                 android:minHeight="42dp"
                 android:paddingHorizontal="16dp"
-                android:text="← Volver"
+                android:text="@string/back"
                 android:textSize="14sp" />
 
             <TextView
                 style="@style/Display"
                 android:layout_marginStart="14dp"
-                android:text="Ajustes"
+                android:text="@string/settings"
                 android:textSize="34sp" />
         </LinearLayout>
 
         <TextView
             style="@style/SectionTitle"
-            android:text="Tu QR" />
+            android:text="@string/your_qr" />
 
         <LinearLayout style="@style/Card">
 
             <TextView
                 style="@style/Body"
                 android:labelFor="@id/etSecret"
-                android:text="Texto que lleva el QR que apaga la alarma" />
+                android:text="@string/qr_text_label" />
 
             <EditText
                 android:id="@+id/etSecret"
@@ -59,7 +59,7 @@
             <Button
                 android:id="@+id/btnSaveQr"
                 style="@style/Pill"
-                android:text="Guardar y mostrar QR" />
+                android:text="@string/save_show_qr" />
 
             <ImageView
                 android:id="@+id/imgQr"
@@ -67,12 +67,12 @@
                 android:layout_height="240dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="16dp"
-                android:contentDescription="QR de la alarma" />
+                android:contentDescription="@string/qr_description" />
         </LinearLayout>
 
         <TextView
             style="@style/SectionTitle"
-            android:text="Volumen" />
+            android:text="@string/volume" />
 
         <LinearLayout style="@style/Card">
 
@@ -99,28 +99,28 @@
             <TextView
                 style="@style/Body"
                 android:layout_marginTop="12dp"
-                android:text="La alarma empieza baja y sube poco a poco hasta el máximo. Si la silencias o se reinicia el móvil, no vuelve a empezar desde bajo." />
+                android:text="@string/ramp_help" />
         </LinearLayout>
 
         <TextView
             style="@style/SectionTitle"
-            android:text="Probar" />
+            android:text="@string/test" />
 
         <LinearLayout style="@style/Card">
 
             <TextView
                 style="@style/Body"
-                android:text="Suena a los 10 segundos. Bloquea la pantalla y apágala con el QR para comprobar que todo funciona." />
+                android:text="@string/test_help" />
 
             <Button
                 android:id="@+id/btnTest"
                 style="@style/Pill"
-                android:text="Probar alarma en 10 s" />
+                android:text="@string/test_button" />
         </LinearLayout>
 
         <TextView
             style="@style/SectionTitle"
-            android:text="Permisos" />
+            android:text="@string/permissions" />
 
         <LinearLayout style="@style/Card">
 
@@ -134,28 +134,40 @@
                 android:id="@+id/btnPerms"
                 style="@style/Pill"
                 android:layout_marginTop="16dp"
-                android:text="Conceder permisos" />
+                android:text="@string/grant_permissions" />
 
             <Button
                 android:id="@+id/btnBattery"
                 style="@style/Pill.Outline"
-                android:text="Batería sin restricciones" />
+                android:text="@string/battery_unrestricted" />
 
             <Button
                 android:id="@+id/btnAppSettings"
                 style="@style/Pill.Outline"
-                android:text="Ajustes del sistema" />
+                android:text="@string/system_settings" />
         </LinearLayout>
 
         <TextView
             style="@style/SectionTitle"
-            android:text="Copia de seguridad" />
+            android:text="@string/language" />
+
+        <LinearLayout style="@style/Card">
+
+            <Button
+                android:id="@+id/btnLanguage"
+                style="@style/Pill.Outline"
+                android:layout_marginTop="0dp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/backup" />
 
         <LinearLayout style="@style/Card">
 
             <TextView
                 style="@style/Body"
-                android:text="Guarda en un archivo tus alarmas, el texto del QR, los ajustes, el diario y las cabezadas. Si reinstalas la app o cambias de móvil, impórtalo y lo recuperas todo." />
+                android:text="@string/backup_help" />
 
             <TextView
                 android:id="@+id/tvBackup"
@@ -167,12 +179,12 @@
                 android:id="@+id/btnExport"
                 style="@style/Pill"
                 android:layout_marginTop="16dp"
-                android:text="Exportar datos" />
+                android:text="@string/export_data" />
 
             <Button
                 android:id="@+id/btnImport"
                 style="@style/Pill.Outline"
-                android:text="Importar datos" />
+                android:text="@string/import_data" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

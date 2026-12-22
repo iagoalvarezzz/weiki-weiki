@@ -23,7 +23,10 @@ object NextAlarmNotification {
     private const val NOTIF_ID = 43
     private const val TAG = "WakeTag"
 
-    fun update(c: Context, next: AlarmPlan.Next?) {
+    fun update(base: Context, next: AlarmPlan.Next?) {
+        // Puede llamarse desde un receptor o desde el arranque: se aplica aquí el idioma elegido.
+        val c = Locales.wrap(base)
+        val lang = Lang.of(c)
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val refresh = refreshIntent(c)
@@ -33,8 +36,8 @@ object NextAlarmNotification {
             return
         }
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Próxima alarma", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Aviso fijo con la próxima alarma y el tiempo que falta"
+            NotificationChannel(CHANNEL_ID, c.getString(R.string.channel_next), NotificationManager.IMPORTANCE_LOW).apply {
+                description = c.getString(R.string.channel_next_desc)
                 setShowBadge(false)
             }
         )
@@ -48,8 +51,8 @@ object NextAlarmNotification {
         val notification = Notification.Builder(c, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_alarm)
             .setColor(c.getColor(R.color.ink))
-            .setContentTitle(AlarmText.notificationTitle(next.trigger, now))
-            .setContentText(AlarmText.remainingSentence(remaining))
+            .setContentTitle(AlarmText.notificationTitle(next.trigger, now, lang))
+            .setContentText(AlarmText.remainingSentence(remaining, lang))
             .setShowWhen(false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

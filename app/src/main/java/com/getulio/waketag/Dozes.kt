@@ -13,7 +13,10 @@ data class Doze(val start: Long, val minutes: Int, val activity: String)
 /** Reglas de las cabezadas, sin dependencias de Android para poder probarlas. */
 object DozePlan {
     /** Actividades que se ofrecen al escribir, además de las que ya hayas usado. */
-    val SUGGESTED = listOf("En clase", "Estudiando", "Viendo una serie", "Leyendo", "En el transporte", "En el sofá")
+    val SUGGESTED = mapOf(
+        Lang.ES to listOf("En clase", "Estudiando", "Viendo una serie", "Leyendo", "En el transporte", "En el sofá"),
+        Lang.EN to listOf("In class", "Studying", "Watching a series", "Reading", "On public transport", "On the sofa"),
+    )
 
     /** Duraciones que se ofrecen, en minutos. */
     val DURATIONS = intArrayOf(1, 2, 5, 10, 15, 20, 30, 45, 60, 90, 120)
@@ -32,8 +35,8 @@ object DozePlan {
     }
 
     /** Actividades para sugerir: las tuyas más recientes primero, luego las de serie, sin repetir. */
-    fun suggestions(dozes: List<Doze>): List<String> =
-        (dozes.sortedByDescending { it.start }.map { it.activity } + SUGGESTED)
+    fun suggestions(dozes: List<Doze>, lang: Lang): List<String> =
+        (dozes.sortedByDescending { it.start }.map { it.activity } + SUGGESTED.getValue(lang))
             .filter { it.isNotBlank() }
             .distinctBy { it.lowercase() }
 

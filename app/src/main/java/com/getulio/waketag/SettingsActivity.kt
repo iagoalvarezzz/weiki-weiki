@@ -22,8 +22,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 
-/** QR, prueba de alarma, permisos y copia de seguridad: lo que se configura una vez. */
-class SettingsActivity : Activity() {
+/** QR, volumen, prueba, permisos, idioma y copia de seguridad: lo que se configura una vez. */
+class SettingsActivity : LocalizedActivity() {
 
     private lateinit var etSecret: EditText
     private lateinit var imgQr: ImageView
@@ -47,23 +47,23 @@ class SettingsActivity : Activity() {
             val text = etSecret.text.toString().trim()
             val previous = Prefs.secret(this)
             if (text.length < 6) {
-                toast("Mínimo 6 caracteres")
+                toast(getString(R.string.min_6))
             } else {
                 Prefs.setSecret(this, text)
                 showQr(text)
                 refreshStatus()
                 if (previous.isNotBlank() && previous != text) {
-                    toast("QR cambiado: el QR impreso anterior ya no apaga la alarma. Imprime el nuevo.")
+                    toast(getString(R.string.qr_changed))
                 }
             }
         }
         val tvRamp = findViewById<TextView>(R.id.tvRamp)
         val sbRamp = findViewById<SeekBar>(R.id.sbRamp)
         sbRamp.progress = Prefs.rampSeconds(this)
-        tvRamp.text = VolumeRamp.label(sbRamp.progress)
+        tvRamp.text = VolumeRamp.label(sbRamp.progress, lang)
         sbRamp.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
-                tvRamp.text = VolumeRamp.label(value)
+                tvRamp.text = VolumeRamp.label(value, lang)
                 if (fromUser) Prefs.setRampSeconds(this@SettingsActivity, value)
             }
 
@@ -73,10 +73,10 @@ class SettingsActivity : Activity() {
 
         findViewById<Button>(R.id.btnTest).setOnClickListener {
             if (Setup.hasQr(this) && !Setup.hasCamera(this)) {
-                toast("Concede antes el permiso de cámara")
+                toast(getString(R.string.camera_before))
             } else {
                 AlarmScheduler.scheduleOneShot(this, 10_000L, AlarmScheduler.RC_TEST)
-                toast("Sonará en 10 s. Bloquea la pantalla para probar el flujo real.")
+                toast(getString(R.string.test_scheduled))
             }
         }
         findViewById<Button>(R.id.btnPerms).setOnClickListener { requestNextPermission() }
@@ -90,6 +90,7 @@ class SettingsActivity : Activity() {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             }
         }
+        findViewById<Button>(R.id.btnLanguage).setOnClickListener { chooseLanguage() }
         findViewById<Button>(R.id.btnExport).setOnClickListener { startExport() }
         findViewById<Button>(R.id.btnImport).setOnClickListener { startImport() }
         findViewById<Button>(R.id.btnAppSettings).setOnClickListener {
@@ -108,6 +109,7 @@ class SettingsActivity : Activity() {
         }
         refreshStatus()
         refreshBackup()
+        refreshLanguage()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -136,7 +138,7 @@ class SettingsActivity : Activity() {
                 Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT)
                     .setData(Uri.parse("package:$packageName"))
             )
-            else -> toast("Permisos concedidos")
+            else -> toast(getString(R.string.permissions_granted))
         }
     }
 
@@ -144,18 +146,19 @@ class SettingsActivity : Activity() {
         try {
             imgQr.setImageBitmap(BarcodeEncoder().encodeBitmap(text, BarcodeFormat.QR_CODE, 700, 700))
         } catch (e: Exception) {
-            toast("No se pudo generar el QR")
+            toast(getString(R.string.qr_failed))
         }
     }
 
     private fun refreshStatus() {
         tvStatus.text = buildString {
-            appendLine("${mark(Setup.hasQr(this@SettingsActivity))}  QR guardado")
-            appendLine("${mark(Setup.hasCamera(this@SettingsActivity))}  Cámara")
-            appendLine("${mark(Setup.exactOk(this@SettingsActivity))}  Alarmas exactas")
-            appendLine("${mark(Setup.notificationsOk(this@SettingsActivity))}  Notificaciones")
-            appendLine("${mark(Setup.fullScreenOk(this@SettingsActivity))}  Pantalla completa sobre el bloqueo")
-            append("${mark(Setup.batteryOk(this@SettingsActivity))}  Batería sin restricciones")
+            val c = this@SettingsActivity
+            appendLine("${mark(Setup.hasQr(c))}  ${getString(R.string.status_qr)}")
+            appendLine("${mark(Setup.hasCamera(c))}  ${getString(R.string.status_camera)}")
+            appendLine("${mark(Setup.exactOk(c))}  ${getString(R.string.status_exact)}")
+            appendLine("${mark(Setup.notificationsOk(c))}  ${getString(R.string.status_notifications)}")
+            appendLine("${mark(Setup.fullScreenOk(c))}  ${getString(R.string.status_fullscreen)}")
+            append("${mark(Setup.batteryOk(c))}  ${getString(R.string.battery_unrestricted)}")
         }
     }
 
@@ -171,7 +174,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun startImport() {
-        if (Prefs.ringing(this)) return toast("Apaga antes la alarma")
+        if (Prefs.ringing(this)) return toast(getString(R.string.stop_alarm_first))
         // */*: según dónde se guardó, el mismo archivo llega como JSON, texto o binario.
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
@@ -183,7 +186,7 @@ class SettingsActivity : Activity() {
         try {
             startActivityForResult(intent, requestCode)
         } catch (e: Exception) {
-            toast("Este móvil no tiene un selector de archivos")
+            toast(getString(R.string.no_file_picker))
         }
     }
 
@@ -204,9 +207,9 @@ class SettingsActivity : Activity() {
             Backup.write(this, uri, Backup.collect(this, now))
             Prefs.setLastBackupAt(this, now)
             refreshBackup()
-            toast("Copia guardada. Guárdala fuera del móvil (Drive, correo...) para no perderla con él.")
+            toast(getString(R.string.backup_saved))
         } catch (e: Exception) {
-            toast("No se pudo guardar la copia")
+            toast(getString(R.string.backup_save_failed))
         }
     }
 
@@ -214,25 +217,23 @@ class SettingsActivity : Activity() {
         val backup = try {
             Backup.read(this, uri)
         } catch (e: BackupFormat.Invalid) {
-            return toast(e.message ?: "No se pudo leer la copia")
+            return toast(getString(problemText(e.problem)))
         } catch (e: Exception) {
-            return toast("No se pudo leer el archivo")
+            return toast(getString(R.string.backup_read_failed))
         }
-        val made = if (backup.exportedAt > 0) "Copia del ${dateOf(backup.exportedAt)}" else "Copia"
-        val qr = if (backup.qrText.isNotBlank()) "\n\nTexto del QR: ${backup.qrText}" else ""
+        val made = if (backup.exportedAt > 0) getString(R.string.backup_from, dateOf(backup.exportedAt))
+        else getString(R.string.backup_plain)
+        val qr = if (backup.qrText.isNotBlank()) "\n\n" + getString(R.string.backup_qr, backup.qrText) else ""
         AlertDialog.Builder(this)
-            .setTitle("¿Importar la copia?")
-            .setMessage(
-                "$made: ${BackupFormat.summary(backup)}.$qr\n\n" +
-                    "Sustituye todo lo que hay ahora en la app: alarmas, QR, ajustes, diario y cabezadas."
-            )
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Importar") { _, _ -> import(backup) }
+            .setTitle(R.string.import_q)
+            .setMessage("$made: ${summary(backup)}.$qr\n\n" + getString(R.string.import_replaces))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.import_button) { _, _ -> import(backup) }
             .show()
     }
 
     private fun import(backup: BackupData) {
-        if (Prefs.ringing(this)) return toast("Apaga antes la alarma")
+        if (Prefs.ringing(this)) return toast(getString(R.string.stop_alarm_first))
         try {
             val previousQr = Prefs.secret(this)
             Backup.restore(this, backup)
@@ -240,24 +241,68 @@ class SettingsActivity : Activity() {
             if (backup.qrText.isNotBlank()) showQr(backup.qrText) else imgQr.setImageDrawable(null)
             findViewById<SeekBar>(R.id.sbRamp).progress = backup.rampSeconds
             refreshStatus()
-            val qrNote = if (previousQr.isNotBlank() && previousQr != backup.qrText) {
-                " El QR ha cambiado: el que apaga la alarma ahora es el de la copia."
-            } else ""
-            toast("Copia importada.$qrNote")
+            val qrChanged = previousQr.isNotBlank() && previousQr != backup.qrText
+            toast(getString(if (qrChanged) R.string.imported_qr_changed else R.string.imported))
         } catch (e: Exception) {
-            toast("No se pudo importar la copia")
+            toast(getString(R.string.import_failed))
         }
     }
 
     private fun refreshBackup() {
         val last = Prefs.lastBackupAt(this)
         findViewById<TextView>(R.id.tvBackup).text =
-            if (last > 0) "Última copia exportada: ${dateOf(last)}" else "Aún no has exportado ninguna copia."
+            if (last > 0) getString(R.string.last_backup, dateOf(last)) else getString(R.string.no_backup_yet)
     }
 
     private fun dateOf(ms: Long): String {
         val t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
-        return "${SleepText.date(t.toLocalDate())} ${t.year}, ${AlarmText.hhmm(t.hour, t.minute)}"
+        return "${SleepText.date(t.toLocalDate(), lang)} ${t.year}, ${AlarmText.hhmm(t.hour, t.minute)}"
+    }
+
+    private fun problemText(p: BackupFormat.Problem): Int = when (p) {
+        BackupFormat.Problem.NOT_BACKUP -> R.string.backup_not_backup
+        BackupFormat.Problem.NEWER -> R.string.backup_newer
+        BackupFormat.Problem.INCOMPLETE -> R.string.backup_incomplete
+        BackupFormat.Problem.IMPOSSIBLE -> R.string.backup_impossible
+    }
+
+    /** "2 alarmas · 31 noches y siestas · 4 cabezadas". */
+    private fun summary(d: BackupData): String = listOf(
+        resources.getQuantityString(R.plurals.alarms_count, d.alarms.size, d.alarms.size),
+        resources.getQuantityString(R.plurals.entries_count, d.sleep.size, d.sleep.size),
+        resources.getQuantityString(R.plurals.dozes_count, d.dozes.size, d.dozes.size),
+    ).joinToString(" · ")
+
+    // --- Idioma ---------------------------------------------------------------------------
+
+    /** Nombre de cada opción: los idiomas, en su propio idioma, para encontrarlos aunque no entiendas el otro. */
+    private fun languageName(value: String): String = when (value) {
+        Locales.ES -> "Español"
+        Locales.EN -> "English"
+        else -> getString(R.string.language_auto)
+    }
+
+    private fun refreshLanguage() {
+        findViewById<Button>(R.id.btnLanguage).text =
+            getString(R.string.language_button, languageName(Prefs.language(this)))
+    }
+
+    private fun chooseLanguage() {
+        val values = Locales.ALL
+        AlertDialog.Builder(this)
+            .setTitle(R.string.language)
+            .setSingleChoiceItems(
+                values.map { languageName(it) }.toTypedArray(), values.indexOf(Prefs.language(this))
+            ) { d, which ->
+                d.dismiss()
+                if (values[which] == Prefs.language(this)) return@setSingleChoiceItems
+                Prefs.setLanguage(this, values[which])
+                // La notificación de la próxima alarma se rehace ya en el idioma nuevo.
+                AlarmScheduler.scheduleFromPrefs(this)
+                recreate()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun mark(ok: Boolean): String = if (ok) "✓" else "✗"
