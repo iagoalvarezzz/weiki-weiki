@@ -31,7 +31,7 @@
 
 Necesitas Android 8.1 o posterior.
 
-1. En el móvil, abre la [última versión](https://github.com/iagoalvarezzz/qralarm/releases/latest) y descarga `weiki-weiki.apk`.
+1. En el móvil, abre la [última versión](https://github.com/iagoalvarezzz/weiki-weiki/releases/latest) y descarga `weiki-weiki.apk`.
 2. Ábrelo. La primera vez, Android te pedirá permiso para que el navegador instale aplicaciones.
 3. Para actualizar, repite lo mismo: la versión nueva se instala encima y conserva tus alarmas, tu QR y tu diario.
 
