@@ -2,6 +2,7 @@ name: build-apk
 
 on:
   push:
+  pull_request: # las PR (también desde forks) solo pasan pruebas y compilan; no publican nada
   workflow_dispatch:
 
 jobs:
@@ -33,7 +34,7 @@ jobs:
       # Solo desde main: cada build publica una Release nueva marcada como la última.
       # En el móvil: github.com/<usuario>/<repo>/releases/latest -> weiki-weiki.apk
       - name: Publicar Release
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

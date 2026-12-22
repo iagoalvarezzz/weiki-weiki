@@ -1,87 +1,141 @@
-# weiki-weiki (fase 1)
+<p align="center"><img src="docs/icon.png" width="112" alt="Icono de weiki-weiki"></p>
 
-El despertador que te saca de la cama: solo se apaga leyendo una etiqueta física que pegas lejos (hoy un QR; más adelante, también NFC).
+<h1 align="center">weiki-weiki</h1>
 
-Por dentro la app sigue identificándose como `com.getulio.waketag` (su nombre anterior): cambiar ese identificador obligaría a desinstalarla y perder alarmas y QR.
+<p align="center">Un despertador para Android que solo se apaga escaneando un código QR que tú mismo imprimes y pegas lejos de la cama.</p>
 
-Incluye "Silenciar 30 s" con un máximo de 3 usos por alarma.
+<p align="center"><i>An Android alarm clock you can only switch off by scanning a QR code you print and stick far from your bed. The app is in Spanish.</i></p>
 
-Estado: compila con Gradle 8.7 / AGP 8.5.2 / JDK 17 sin errores (Android Lint: 0 errores) y las pruebas unitarias (`app/src/test`) pasan. **Aún no se ha probado en un móvil.** Si algo falla, pásame el log (`adb logcat -s WakeTag`).
+<table>
+  <tr>
+    <td><img src="docs/screenshots/main.png" width="200" alt="Pantalla principal con la próxima alarma y la lista de alarmas"></td>
+    <td><img src="docs/screenshots/ring.png" width="200" alt="Pantalla de alarma sonando, con el visor de la cámara"></td>
+    <td><img src="docs/screenshots/sleep.png" width="200" alt="Diario de sueño con medias semanales, noches, siestas y cabezadas"></td>
+    <td><img src="docs/screenshots/settings.png" width="200" alt="Ajustes: QR, volumen progresivo y permisos"></td>
+  </tr>
+</table>
 
-## Instalar en el móvil
-
-Cada push a `main` compila el APK y lo publica como Release:
-
-1. En el navegador del móvil, con la sesión de GitHub iniciada (el repo es privado), abre `https://github.com/iagoalvarezzz/qralarm/releases/latest` (o la sección **Releases** del repo).
-2. Descarga `weiki-weiki.apk` y ábrelo. La primera vez Android pedirá permitir "instalar apps desconocidas" para el navegador.
-3. Para actualizar, repite lo mismo: se instala encima y conserva la configuración. Todas las versiones van firmadas con la misma clave (`app/signing/waketag.keystore`) y el número de versión sube en cada build.
-
-Si renombras el repo, la URL cambia con él (GitHub redirige la antigua).
+<sub>Capturas generadas a partir de los layouts de la app con datos de ejemplo. En el móvil, la zona negra de la pantalla de alarma muestra la cámara.</sub>
 
 ## Qué hace
 
-- Varias alarmas, como en el reloj del móvil: cada una con su hora, sus días y un interruptor para activarla o desactivarla. Sin días marcados suena una sola vez y se desactiva sola. Pulsa una alarma para cambiarla o eliminarla. Usa `setAlarmClock`, exenta de Doze.
-- Al sonar: servicio en primer plano + pantalla sobre el bloqueo con la cámara. Solo se apaga leyendo el QR guardado.
-- Notificación fija mientras haya una alarma activada: «Hay una alarma para mañana a las 07:00» / «Quedan 8 horas y 15 minutos para que suene». El texto se pone al día cada minuto mientras la pantalla está encendida (con el móvil dormido no gasta nada). En Android 14+ se puede deslizar, pero vuelve a aparecer.
-- Volumen de alarma forzado al máximo cada 2 s. Los botones de volumen no la bajan.
-- Tono por alarma: cinco integrados (Marimba, Campanitas, Kalimba, Piano eléctrico, Digital; composiciones propias sintetizadas con `tools/make_tones.py`), el tono de alarma del sistema u otro tono del móvil. Se escuchan al elegirlos. Los integrados suenan siempre, incluso con el móvil recién encendido y sin desbloquear; si el tono elegido no se puede leer, suena el del sistema o la Marimba.
-- Diario de sueño (botón "Diario de sueño" en la pantalla principal). Se apunta solo cada vez que apagas una alarma real con el QR:
-  - Acostarse = la última vez que activaste o guardaste una alarma, si fue en las 16 h anteriores y después de la última noche apuntada. Si esa noche no tocaste ninguna alarma (una que se repite y se quedó activada), la hora de acostarse queda en blanco y esa noche no cuenta para las medias.
-  - Despertar = cuando la apagaste con el QR. Una segunda alarma apagada menos de 4 h después de la primera, sin haber puesto ninguna nueva entretanto (una de respaldo), se toma como la misma mañana y no se apunta.
-  - Siestas: una alarma puesta después de haberte levantado ese día y antes de las 21:00, o cualquier alarma que apagues entre las 21:00 y las 23:59, se apunta como siesta en ese mismo día, no como noche. Si ese día no hay ningún despertar apuntado (te levantaste sin alarma), solo cuenta como siesta si la pusiste desde las 12:00, porque antes no se distingue de acostarse de madrugada. Las siestas no cuentan para la hora media de acostarse ni de levantarse; tienen su propia media.
-  - Cabezadas (quedarte dormido sin querer): se apuntan a mano con "+ Apuntar cabezada": día y hora en que empezó, qué estabas haciendo (sugiere las que ya usaste) y cuánto duró, más o menos (de 1 min a 2 h). Salen en la tarjeta de ese día y en el resumen semanal (cuántas, duración media y la actividad más repetida). Se guardan en `dozes.csv` (`DozeLog`, reglas en `DozePlan`).
-  - Muestra la media de sueño de los últimos 7 días, la hora media de acostarse y de levantarse, y una tarjeta por día con la noche y sus siestas (mantén pulsada cualquiera para borrarla). Se guarda en `sleep_log.csv`, en el almacenamiento accesible antes de desbloquear (`SleepLog`, reglas en `SleepPlan`).
-- Subida progresiva: el tono empieza bajo (-40 dB) y sube hasta el máximo en el tiempo que elijas en Ajustes, de 0 a 60 s (30 s por defecto; 0 = a tope desde el principio). Se cuenta desde que empezó a sonar, así que silenciar o reiniciar el móvil no la devuelve a bajo (`VolumeRamp`). La vibración empieza desde el primer segundo.
-- Atrás no hace nada. Inicio no se puede bloquear (hasta la fase 2), pero la alarma sigue sonando aunque salgas de la pantalla.
-- "Silenciar 30 s": pausa el sonido 30 s y vuelve a sonar sola. Máximo 3 por alarma (`Prefs.MAX_MUTES`, `Prefs.MUTE_MS`).
-- Apagar el móvil no sirve para librarse:
-  - Si se apaga con la alarma sonando, vuelve a sonar unos segundos después de encenderlo, ya en la pantalla de bloqueo y antes de meter el PIN (Direct Boot).
-  - Si se apaga antes de la hora y se enciende después, la alarma que tocaba suena nada más arrancar (si no han pasado más de 6 horas: `BootPlan.MISSED_WINDOW_MS`).
-- Si el servicio muere o quitas la app de recientes con la alarma sonando, se pide un relanzamiento a los 1,5 s.
-- Salvaguarda: si no hay QR guardado, la alarma no puede activarse. Si aun así sonara sin QR, aparece un botón para apagarla.
+- **Para apagar la alarma tienes que levantarte.** Suena hasta que escaneas tu QR. Apagar la pantalla o salir de la app no la para, si bajas el volumen vuelve al máximo en un par de segundos y, si apagas el móvil, vuelve a sonar al encenderlo.
+- **Varias alarmas**, como en el reloj del móvil: hora, días de la semana e interruptor. Si no marcas ningún día, suena una vez y se desactiva sola.
+- **Cinco tonos propios** (Marimba, Campanitas, Kalimba, Piano eléctrico y Digital), pensados para ser agradables sin dejarte volver a dormir. También puedes elegir cualquier tono del móvil.
+- **El volumen sube poco a poco** hasta el máximo, en el tiempo que elijas de 0 a 60 segundos.
+- **Silenciar 30 segundos**, hasta 3 veces por alarma.
+- **Notificación fija** con la próxima alarma: «Hay una alarma para mañana a las 07:00 · Quedan 8 horas y 15 minutos para que suene».
+- **Diario de sueño automático.** Apunta a qué hora pusiste la alarma, que se toma como la hora de acostarte, y a qué hora la apagaste. Distingue las siestas de las noches y te deja apuntar a mano las cabezadas involuntarias. Muestra medias de la última semana.
+
+## Instalar
+
+Necesitas Android 8.1 o posterior.
+
+1. En el móvil, abre la [última versión](https://github.com/iagoalvarezzz/qralarm/releases/latest) y descarga `weiki-weiki.apk`.
+2. Ábrelo. La primera vez, Android te pedirá permiso para que el navegador instale aplicaciones.
+3. Para actualizar, repite lo mismo: la versión nueva se instala encima y conserva tus alarmas, tu QR y tu diario.
+
+La app no está en Google Play.
+
+## Primeros pasos
+
+1. Crea tu QR: entra en **Ajustes**, revisa el texto (trae uno aleatorio) y pulsa **Guardar y mostrar QR**.
+2. Imprímelo y pégalo lejos de la cama: en el baño, en la cocina... Mejor en papel que en otra pantalla. Guarda una segunda copia en otro sitio (lee [Si pierdes el QR](#si-pierdes-el-qr)).
+3. Concede los permisos: pulsa **Conceder permisos** hasta que la lista muestre ✓ en cámara, alarmas exactas, notificaciones y pantalla completa. Sin QR y sin cámara la app no deja activar alarmas.
+4. Quita las restricciones de batería con **Batería sin restricciones**. En Xiaomi (MIUI/HyperOS) hace falta otro paso: en **Ajustes del sistema**, activa *Inicio automático*, *Mostrar en pantalla de bloqueo* y *Ventanas emergentes en segundo plano*. En otras marcas que cierran apps en segundo plano (Samsung, Huawei, OnePlus...), busca el ajuste equivalente.
+5. Pruébala: en Ajustes, pulsa **Probar alarma en 10 s**, bloquea el móvil y comprueba que suena, que aparece la cámara y que solo tu QR la apaga.
+
+## Uso diario
+
+**Poner una alarma.** Pulsa **+ Añadir alarma**, elige hora, días y tono, y pulsa **Guardar**. Pulsa una alarma para cambiarla o borrarla; el interruptor la activa o desactiva.
+
+**Cuando suena.** Se abre la pantalla de la cámara, también con el móvil bloqueado. Apunta a tu QR y se apaga. Si está oscuro, **Luz** enciende el flash. **Silenciar 30 s** la calla un momento y vuelve a sonar sola (3 veces como máximo).
+
+**Diario de sueño.** Está en el botón **Diario de sueño** de la pantalla principal y se rellena solo:
+
+- **Acostarte:** la última vez que activaste o guardaste una alarma. Úsala así: pon la alarma justo al irte a dormir.
+- **Levantarte:** cuando la apagaste con el QR.
+- **Siesta:** una alarma que pones después de haberte levantado y antes de las 21:00, o que suena entre las 21:00 y las 23:59. Aparece en el mismo día que la noche y no altera tus medias de acostarte y levantarte.
+- **Cabezadas:** si te quedas dormido sin querer, apúntalo con **+ Apuntar cabezada**: cuándo empezó, qué estabas haciendo y cuánto duró, más o menos.
+- Mantén pulsada una noche, siesta o cabezada para borrarla.
+
+Si pones dos alarmas seguidas por la mañana (una de respaldo), solo cuenta la primera que apagues.
+
+## Privacidad
+
+- **La app no tiene permiso de Internet.** No puede enviar nada a ningún sitio: ni analíticas, ni anuncios. Puedes comprobarlo en [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml): no pide `android.permission.INTERNET`, y la única librería que usa tampoco lo añade.
+- **Tampoco entra en la copia de seguridad de Android** (`allowBackup="false"`), así que tus datos no acaban en la nube de Google.
+- Todo se guarda solo en el móvil: tus alarmas, el texto del QR, el diario y las cabezadas. Al desinstalar la app se borra todo.
+- La cámara solo se usa en la pantalla de alarma, para leer el QR. No se guardan imágenes.
+
+## Límites conocidos
+
+- **El botón de Inicio no se puede bloquear.** Puedes salir de la pantalla de alarma, pero el sonido sigue hasta que escanees el QR.
+- **Forzar la detención** desde los ajustes de Android para la alarma y cancela las siguientes. Al abrir la app, la alarma pendiente vuelve a sonar.
+- **Apagar el móvil** no se puede impedir. Mientras arranca no suena; al encenderlo, sí, antes incluso de meter el PIN. Si una alarma tocaba con el móvil apagado, suena al encenderlo, siempre que no hayan pasado más de 6 horas.
+- **Algunas marcas** (sobre todo Xiaomi) bloquean las alarmas o la pantalla sobre el bloqueo si no se dan los permisos del paso 4 de [Primeros pasos](#primeros-pasos).
+- **Un tono del móvil** (no uno de los integrados) puede no estar disponible justo después de encender el móvil, antes de desbloquearlo. Entonces suena uno integrado.
+- **El diario** apunta cuándo pones la alarma, no cuándo te duermes. Si sigues un rato con el móvil en la cama, contará ese rato como sueño.
+
+### Si pierdes el QR
+
+No hay forma de apagar la alarma desde la app sin el QR: es la gracia. Para evitarlo:
+
+- Guarda una copia impresa en otro sitio, o una foto en otro dispositivo.
+- Si te quedas sin ninguna, en Ajustes puedes volver a generar el mismo QR escribiendo el mismo texto. Hazlo antes de que suene.
+- Último recurso, con el móvil conectado a un ordenador y la depuración USB activada. Borra todos los datos de la app:
+
+  ```bash
+  adb shell pm clear com.getulio.waketag
+  ```
+
+## Cómo funciona por dentro
+
+| Pieza | Qué hace |
+|---|---|
+| `AlarmScheduler` | Programa la próxima alarma con `AlarmManager.setAlarmClock`, que Android no retrasa en reposo (Doze). |
+| `AlarmReceiver`, `AlarmService` | Al llegar la hora, un servicio en primer plano reproduce el tono, sube el volumen (`VolumeRamp`) y vibra. |
+| `RingActivity` | Pantalla sobre el bloqueo con el lector de QR (ZXing). Solo el texto guardado apaga la alarma. |
+| `BootReceiver`, `BootPlan` | Tras reiniciar, reprograma las alarmas y hace sonar la que se perdió o la que estaba sonando. Funciona antes de desbloquear (Direct Boot). |
+| `Prefs`, `SleepLog`, `DozeLog` | Datos en el almacenamiento del dispositivo accesible antes de desbloquear. |
+| `SleepPlan`, `DozePlan`, `AlarmPlan`, `AlarmText` | Reglas y textos en Kotlin puro, cubiertos por pruebas unitarias. |
+
+El identificador de la app es `com.getulio.waketag`, de cuando se llamaba WakeTag. Cambiarlo obligaría a desinstalar y perder los datos.
 
 ## Compilar
 
-**GitHub Actions:** `.github/workflows/build.yml` pasa las pruebas, compila y, desde `main`, publica la Release. El APK también queda como artefacto `weiki-weiki-apk` en la ejecución.
+Requisitos: JDK 17 y el SDK de Android 34. Versiones: AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, minSdk 27. La única dependencia es [`zxing-android-embedded`](https://github.com/journeyapps/zxing-android-embedded).
 
-**Android Studio:** abre la carpeta, espera al sync de Gradle y pulsa Run con el móvil conectado (depuración USB).
+```bash
+./gradlew testDebugUnitTest assembleDebug
+```
 
-**Terminal:** `./gradlew testDebugUnitTest assembleDebug` (en Windows, `gradlew.bat`). El APK queda en `app/build/outputs/apk/debug/`.
+El APK queda en `app/build/outputs/apk/debug/`. También puedes abrir la carpeta con Android Studio y pulsar Run.
 
-Requisitos: JDK 17. Versiones: AGP 8.5.2, Kotlin 1.9.24, Gradle 8.7, compileSdk 34, minSdk 27. Única dependencia: `zxing-android-embedded:4.3.0`.
+GitHub Actions (`.github/workflows/build.yml`) pasa las pruebas y compila en cada push y pull request. Los push a `main` publican una versión nueva en Releases.
 
-## Primer uso
+### Herramientas
 
-1. Abre la app y entra en **Ajustes** (arriba a la derecha). Revisa el texto del QR (hay uno aleatorio por defecto) y pulsa **Guardar y mostrar QR**.
-2. Imprime ese QR (o haz una captura y la imprimes). Pégalo en el baño, en papel, no en otra pantalla.
-3. Pulsa **Conceder permisos** hasta que el panel de estado muestre OK en cámara, alarmas exactas, notificaciones y pantalla completa. La app no deja activar ninguna alarma sin QR y sin permiso de cámara. Si falta algo imprescindible, la pantalla principal muestra un aviso que lleva a Ajustes.
-4. Pulsa **Batería sin restricciones** y concede la exención.
-5. En **Ajustes del sistema** (MIUI/HyperOS): activa *Inicio automático*, *Mostrar en pantalla de bloqueo* y *Ventanas emergentes en segundo plano*. Sin esto, la pantalla del QR puede no aparecer sobre el bloqueo (el sonido sí suena siempre).
-6. Bloquea la app en Recientes (mantén pulsada su tarjeta y elige el candado).
-7. Pulsa **+ Añadir alarma**, elige la hora (y los días si quieres que se repita) y pulsa **Guardar**. Queda activada; el interruptor de cada alarma la activa o desactiva.
-8. En Ajustes, pulsa **Probar alarma en 10 s**, bloquea la pantalla y comprueba: suena, aparece la cámara, el QR incorrecto no apaga, el correcto sí, el silencio de 30 s funciona.
+- `tools/make_icon.py` genera el icono como un único trazado vectorial. Necesita `shapely` y `fonttools`.
+- `tools/make_tones.py` sintetiza los cinco tonos. Necesita `numpy` y `ffmpeg` con Vorbis.
 
-La sección Permisos de Ajustes indica qué falta (✓ / ✗).
+## Contribuir
 
-## Límites conocidos (fase 1)
+Los issues y las pull requests son bienvenidos. La interfaz está en español. Antes de proponer un cambio grande, abre un issue para hablarlo. Las reglas del diario y de las alarmas tienen pruebas en `app/src/test`: añade las tuyas si las tocas.
 
-- **Forzar cierre** (Ajustes, Apps, Forzar detención) detiene el servicio y cancela las alarmas futuras. La alarma queda "pendiente": al abrir la app vuelve a sonar. Se evita del todo en la fase 2 (modo kiosco).
-- **Apagado del móvil**: no se puede impedir en la fase 1 (hace falta el modo kiosco). Mientras está apagado y arrancando (unos 30-60 s) no suena; al encender, vuelve a sonar. Si el móvil sigue apagado, se queda sin batería o entra en modo recovery, ninguna app puede hacer nada.
-- **Primer arranque tras actualizar desde una versión anterior a la de Direct Boot**: la primera vez que se reinicia sin haber abierto la app desde la actualización, espera al desbloqueo (los datos aún están en el almacenamiento cifrado). Abrir la app una vez lo resuelve.
-- **MIUI/HyperOS**: sin *Inicio automático* activado, el sistema puede no avisar a la app de que el móvil se ha encendido.
-- **Si pierdes el QR**: la alarma no se apaga. Guarda una copia del QR (mismo texto, vuelve a generarlo) en otro sitio. Salida de emergencia desde el PC con la depuración USB activa (borra los datos de la app y cancela sus alarmas; tendrás que volver a configurarla):
+## Ideas pendientes
 
-      adb shell pm clear com.getulio.waketag
+- Apagar la alarma con una etiqueta NFC, además del QR.
+- Códigos de emergencia de un solo uso por si pierdes el QR.
+- Modo kiosco para que no se pueda salir de la pantalla de alarma.
 
-- Si Android o MIUI deniegan arrancar el servicio en segundo plano, el sonido no arranca. El log está en `adb logcat -s WakeTag`.
-- Sin permiso de alarmas exactas, la app programa una alarma inexacta, que puede retrasarse y que Android 12+ puede no dejar sonar en segundo plano. Mantén ese permiso en OK.
-- Si el tono de alarma del sistema no se puede leer, suena un pitido incluido en la app (`res/raw/fallback_alarm.wav`).
+## Créditos y licencia
 
-## Créditos
+El código, el icono y los tonos se publican con la [licencia MIT](LICENSE).
 
-Tipografías con licencia SIL Open Font License 1.1: Unbounded (titulares, horas y botones; The Unbounded Project Authors, `licenses/Unbounded-OFL.txt`) e Inter (texto corrido; Rasmus Andersson y colaboradores, `licenses/Inter-OFL.txt`).
+Tipografías, con licencia SIL Open Font License 1.1:
 
-## Siguiente
+- [Unbounded](https://github.com/googlefonts/unbounded), de The Unbounded Project Authors (`licenses/Unbounded-OFL.txt`).
+- [Inter](https://github.com/rsms/inter), de Rasmus Andersson (`licenses/Inter-OFL.txt`).
 
-- NFC como alternativa al QR (lectura por UID de la etiqueta, mismo flujo de apagado).
-- Fase 2: device owner + lock task para quitar el menú de apagado y bloquear Ajustes.
+Lector de QR: [ZXing Android Embedded](https://github.com/journeyapps/zxing-android-embedded), con licencia Apache 2.0.
