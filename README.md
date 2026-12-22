@@ -25,6 +25,7 @@
 - **El volumen sube poco a poco** hasta el máximo, en el tiempo que elijas de 0 a 60 segundos.
 - **Silenciar 30 segundos**, hasta 3 veces por alarma.
 - **Notificación fija** con la próxima alarma: «Hay una alarma para mañana a las 07:00 · Quedan 8 horas y 15 minutos para que suene».
+- **Copia de seguridad** en un archivo: si reinstalas la app o cambias de móvil, lo recuperas todo.
 - **Diario de sueño automático.** Apunta a qué hora pusiste la alarma, que se toma como la hora de acostarte, y a qué hora la apagaste. Distingue las siestas de las noches y te deja apuntar a mano las cabezadas involuntarias. Muestra medias de la última semana.
 
 ## Instalar
@@ -61,11 +62,14 @@ La app no está en Google Play.
 
 Si pones dos alarmas seguidas por la mañana (una de respaldo), solo cuenta la primera que apagues.
 
+**Copia de seguridad.** En **Ajustes → Copia de seguridad**, **Exportar datos** guarda un archivo `weiki-weiki-AAAA-MM-DD.json` donde elijas (Descargas, Drive...) con tus alarmas y sus tonos, el texto del QR, el volumen progresivo, el diario y las cabezadas. **Importar datos** lo lee, te enseña qué contiene y, si confirmas, sustituye todo lo que haya en la app y vuelve a programar las alarmas. Guarda el archivo fuera del móvil: si lo pierdes con él, no sirve de nada. Si elegiste un tono de los archivos del móvil y en el nuevo no existe, suena uno integrado hasta que elijas otro.
+
 ## Privacidad
 
 - **La app no tiene permiso de Internet.** No puede enviar nada a ningún sitio: ni analíticas, ni anuncios. Puedes comprobarlo en [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml): no pide `android.permission.INTERNET`, y la única librería que usa tampoco lo añade.
 - **Tampoco entra en la copia de seguridad de Android** (`allowBackup="false"`), así que tus datos no acaban en la nube de Google.
-- Todo se guarda solo en el móvil: tus alarmas, el texto del QR, el diario y las cabezadas. Al desinstalar la app se borra todo.
+- Todo se guarda solo en el móvil: tus alarmas, el texto del QR, el diario y las cabezadas. Al desinstalar la app se borra todo, salvo las copias que hayas exportado.
+- La copia de seguridad solo sale del móvil si tú la guardas en otro sitio, como Drive. Contiene el texto del QR, así que con ella cualquiera puede generar el QR que apaga tu alarma.
 - La cámara solo se usa en la pantalla de alarma, para leer el QR. No se guardan imágenes.
 
 ## Límites conocidos
@@ -81,7 +85,7 @@ Si pones dos alarmas seguidas por la mañana (una de respaldo), solo cuenta la p
 
 No hay forma de apagar la alarma desde la app sin el QR: es la gracia. Para evitarlo:
 
-- Guarda una copia impresa en otro sitio, o una foto en otro dispositivo.
+- Guarda una copia impresa en otro sitio, o una foto en otro dispositivo. El texto del QR también está en tus copias de seguridad.
 - Si te quedas sin ninguna, en Ajustes puedes volver a generar el mismo QR escribiendo el mismo texto. Hazlo antes de que suene.
 - Último recurso, con el móvil conectado a un ordenador y la depuración USB activada. Borra todos los datos de la app:
 
@@ -98,7 +102,8 @@ No hay forma de apagar la alarma desde la app sin el QR: es la gracia. Para evit
 | `RingActivity` | Pantalla sobre el bloqueo con el lector de QR (ZXing). Solo el texto guardado apaga la alarma. |
 | `BootReceiver`, `BootPlan` | Tras reiniciar, reprograma las alarmas y hace sonar la que se perdió o la que estaba sonando. Funciona antes de desbloquear (Direct Boot). |
 | `Prefs`, `SleepLog`, `DozeLog` | Datos en el almacenamiento del dispositivo accesible antes de desbloquear. |
-| `SleepPlan`, `DozePlan`, `AlarmPlan`, `AlarmText` | Reglas y textos en Kotlin puro, cubiertos por pruebas unitarias. |
+| `Backup`, `BackupFormat` | Exporta e importa todo en un JSON. La importación valida el archivo entero antes de tocar nada. |
+| `SleepPlan`, `DozePlan`, `AlarmPlan`, `AlarmText`, `BackupFormat` | Reglas, textos y formato de la copia, cubiertos por pruebas unitarias. |
 
 El identificador de la app es `com.getulio.waketag`, de cuando se llamaba WakeTag. Cambiarlo obligaría a desinstalar y perder los datos.
 

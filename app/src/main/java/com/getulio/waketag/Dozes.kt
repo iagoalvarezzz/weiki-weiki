@@ -77,6 +77,11 @@ object DozeLog {
         synchronized(lock) { write(c, read(c) + d) }
     }
 
+    /** Sustituye todo (al importar una copia). */
+    fun replaceAll(c: Context, items: List<Doze>) {
+        synchronized(lock) { write(c, items) }
+    }
+
     fun delete(c: Context, d: Doze) {
         synchronized(lock) { write(c, read(c).filter { it != d }) }
     }

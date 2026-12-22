@@ -58,4 +58,6 @@ dependencies {
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
 
     testImplementation("junit:junit:4.13.2")
+    // org.json viene con Android, pero en las pruebas en el ordenador solo hay stubs vacíos.
+    testImplementation("org.json:json:20240303")
 }

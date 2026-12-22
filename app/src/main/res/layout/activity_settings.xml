@@ -146,5 +146,33 @@
                 style="@style/Pill.Outline"
                 android:text="Ajustes del sistema" />
         </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="Copia de seguridad" />
+
+        <LinearLayout style="@style/Card">
+
+            <TextView
+                style="@style/Body"
+                android:text="Guarda en un archivo tus alarmas, el texto del QR, los ajustes, el diario y las cabezadas. Si reinstalas la app o cambias de móvil, impórtalo y lo recuperas todo." />
+
+            <TextView
+                android:id="@+id/tvBackup"
+                style="@style/Body"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/inter_bold" />
+
+            <Button
+                android:id="@+id/btnExport"
+                style="@style/Pill"
+                android:layout_marginTop="16dp"
+                android:text="Exportar datos" />
+
+            <Button
+                android:id="@+id/btnImport"
+                style="@style/Pill.Outline"
+                android:text="Importar datos" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

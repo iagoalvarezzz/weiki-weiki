@@ -2,6 +2,7 @@ package com.getulio.waketag
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -16,9 +17,12 @@ import android.widget.TextView
 import android.widget.Toast
 import com.google.zxing.BarcodeFormat
 import com.journeyapps.barcodescanner.BarcodeEncoder
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
-/** QR, prueba de alarma y permisos: lo que se configura una vez y no hace falta ver a diario. */
+/** QR, prueba de alarma, permisos y copia de seguridad: lo que se configura una vez. */
 class SettingsActivity : Activity() {
 
     private lateinit var etSecret: EditText
@@ -86,6 +90,8 @@ class SettingsActivity : Activity() {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             }
         }
+        findViewById<Button>(R.id.btnExport).setOnClickListener { startExport() }
+        findViewById<Button>(R.id.btnImport).setOnClickListener { startImport() }
         findViewById<Button>(R.id.btnAppSettings).setOnClickListener {
             startActivity(
                 Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -101,6 +107,7 @@ class SettingsActivity : Activity() {
             return
         }
         refreshStatus()
+        refreshBackup()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -152,6 +159,107 @@ class SettingsActivity : Activity() {
         }
     }
 
+    // --- Copia de seguridad. El usuario elige dónde guardarla (Descargas, Drive...): la app sigue
+    // sin permiso de Internet y no necesita permisos de almacenamiento.
+
+    private fun startExport() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(BackupFormat.MIME)
+            .putExtra(Intent.EXTRA_TITLE, BackupFormat.fileName(LocalDate.now()))
+        openPicker(intent, RC_EXPORT)
+    }
+
+    private fun startImport() {
+        if (Prefs.ringing(this)) return toast("Apaga antes la alarma")
+        // */*: según dónde se guardó, el mismo archivo llega como JSON, texto o binario.
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+        openPicker(intent, RC_IMPORT)
+    }
+
+    private fun openPicker(intent: Intent, requestCode: Int) {
+        try {
+            startActivityForResult(intent, requestCode)
+        } catch (e: Exception) {
+            toast("Este móvil no tiene un selector de archivos")
+        }
+    }
+
+    @Deprecated("Activity sin AndroidX: no hay Activity Result API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) return
+        when (requestCode) {
+            RC_EXPORT -> export(uri)
+            RC_IMPORT -> confirmImport(uri)
+        }
+    }
+
+    private fun export(uri: Uri) {
+        try {
+            val now = System.currentTimeMillis()
+            Backup.write(this, uri, Backup.collect(this, now))
+            Prefs.setLastBackupAt(this, now)
+            refreshBackup()
+            toast("Copia guardada. Guárdala fuera del móvil (Drive, correo...) para no perderla con él.")
+        } catch (e: Exception) {
+            toast("No se pudo guardar la copia")
+        }
+    }
+
+    private fun confirmImport(uri: Uri) {
+        val backup = try {
+            Backup.read(this, uri)
+        } catch (e: BackupFormat.Invalid) {
+            return toast(e.message ?: "No se pudo leer la copia")
+        } catch (e: Exception) {
+            return toast("No se pudo leer el archivo")
+        }
+        val made = if (backup.exportedAt > 0) "Copia del ${dateOf(backup.exportedAt)}" else "Copia"
+        val qr = if (backup.qrText.isNotBlank()) "\n\nTexto del QR: ${backup.qrText}" else ""
+        AlertDialog.Builder(this)
+            .setTitle("¿Importar la copia?")
+            .setMessage(
+                "$made: ${BackupFormat.summary(backup)}.$qr\n\n" +
+                    "Sustituye todo lo que hay ahora en la app: alarmas, QR, ajustes, diario y cabezadas."
+            )
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Importar") { _, _ -> import(backup) }
+            .show()
+    }
+
+    private fun import(backup: BackupData) {
+        if (Prefs.ringing(this)) return toast("Apaga antes la alarma")
+        try {
+            val previousQr = Prefs.secret(this)
+            Backup.restore(this, backup)
+            etSecret.setText(backup.qrText)
+            if (backup.qrText.isNotBlank()) showQr(backup.qrText) else imgQr.setImageDrawable(null)
+            findViewById<SeekBar>(R.id.sbRamp).progress = backup.rampSeconds
+            refreshStatus()
+            val qrNote = if (previousQr.isNotBlank() && previousQr != backup.qrText) {
+                " El QR ha cambiado: el que apaga la alarma ahora es el de la copia."
+            } else ""
+            toast("Copia importada.$qrNote")
+        } catch (e: Exception) {
+            toast("No se pudo importar la copia")
+        }
+    }
+
+    private fun refreshBackup() {
+        val last = Prefs.lastBackupAt(this)
+        findViewById<TextView>(R.id.tvBackup).text =
+            if (last > 0) "Última copia exportada: ${dateOf(last)}" else "Aún no has exportado ninguna copia."
+    }
+
+    private fun dateOf(ms: Long): String {
+        val t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
+        return "${SleepText.date(t.toLocalDate())} ${t.year}, ${AlarmText.hhmm(t.hour, t.minute)}"
+    }
+
     private fun mark(ok: Boolean): String = if (ok) "✓" else "✗"
 
     private fun toast(message: String) {
@@ -160,5 +268,7 @@ class SettingsActivity : Activity() {
 
     companion object {
         private const val REQ_PERMS = 5
+        private const val RC_EXPORT = 31
+        private const val RC_IMPORT = 32
     }
 }

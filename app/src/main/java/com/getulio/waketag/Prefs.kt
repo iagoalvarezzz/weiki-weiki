@@ -159,6 +159,33 @@ object Prefs {
         sp(c).edit().putInt("muteUsed", muteUsed(c) + 1).putLong("muteUntil", until).commit()
     }
 
+    /** Última vez que se exportó una copia de seguridad (epoch ms); 0 si nunca. */
+    fun lastBackupAt(c: Context): Long = sp(c).getLong("lastBackupAt", 0L)
+
+    fun setLastBackupAt(c: Context, value: Long) {
+        sp(c).edit().putLong("lastBackupAt", value).commit()
+    }
+
+    /**
+     * Sustituye la configuración por la de una copia, en una sola escritura. Se borran los tonos
+     * de todas las alarmas actuales: una alarma nueva no debe heredar el tono de otra.
+     */
+    fun restore(
+        c: Context, secret: String, rampSeconds: Int, lastArmedAt: Long,
+        alarms: List<AlarmSpec>, tones: Map<Int, String>,
+    ) {
+        val prefs = sp(c)
+        val edit = prefs.edit()
+        prefs.all.keys.filter { it.startsWith("tone_") }.forEach { edit.remove(it) }
+        edit.putString("secret", secret)
+            .putInt("rampSeconds", rampSeconds.coerceIn(0, VolumeRamp.MAX_SECONDS))
+            .putLong("lastArmedAt", lastArmedAt)
+            .putString("alarms", AlarmSpec.encodeAll(alarms))
+            .remove("hour").remove("minute").remove("days").remove("enabled")
+        alarms.forEach { a -> tones[a.id]?.let { edit.putString("tone_${a.id}", it) } }
+        edit.commit()
+    }
+
     fun clearRingState(c: Context) {
         sp(c).edit().putBoolean("ringing", false).putLong("muteUntil", 0L)
             .putLong("ringStartedAt", 0L).putString("ringingIds", "").commit()

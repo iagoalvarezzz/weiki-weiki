@@ -185,6 +185,11 @@ object SleepLog {
         }
     }
 
+    /** Sustituye todo (al importar una copia). */
+    fun replaceAll(c: Context, items: List<SleepEntry>) {
+        synchronized(lock) { write(c, items) }
+    }
+
     fun delete(c: Context, entry: SleepEntry) {
         synchronized(lock) { write(c, read(c).filter { it != entry }) }
     }
