@@ -125,7 +125,7 @@
     <string name="add_doze">+ Log a doze</string>
     <string name="days">Days</string>
     <string name="no_nights">No nights yet. They log themselves: when you go to bed, turn on (or save) the alarm; the next day, turn it off with the QR.</string>
-    <string name="diary_help">Bedtime = the last time you turned on or saved an alarm. Wake-up = when you turned it off with the QR. It\'s a nap if you set the alarm after getting up and before 21:00, or if it rings between 21:00 and 23:59. Dozes (falling asleep without meaning to) are logged by hand. Long-press a night, nap or doze to delete it.</string>
+    <string name="diary_help">Bedtime = the last time you turned on or saved an alarm. Wake-up = when you turned it off with the QR. It\'s a nap if you set the alarm after getting up and before 21:00, or if it rings between 21:00 and 23:59. If you turn off the alarm and set another one within 30 minutes (back to bed), the same night or nap goes on. Dozes (falling asleep without meaning to) are logged by hand. Long-press a night, nap or doze to delete it.</string>
     <string name="no_full_nights">No full nights this week</string>
     <string name="bed_avg">You go to bed at %s</string>
     <string name="wake_avg">You get up at %s</string>

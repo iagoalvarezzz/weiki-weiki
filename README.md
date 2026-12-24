@@ -58,6 +58,7 @@ The app is not on Google Play.
 - **Bedtime:** the last time you turned on or saved an alarm. Use it that way: set the alarm right when you go to bed.
 - **Wake-up:** when you turned it off with the QR.
 - **Nap:** an alarm you set after getting up and before 21:00, or one that rings between 21:00 and 23:59. It appears on the same day as the night and doesn't affect your average bedtime and wake-up time.
+- **Back to bed:** if you turn off the alarm and set another one within 30 minutes, ringing less than 4 hours later, it isn't a nap: the same night (or nap) goes on. Your wake-up time becomes the last one, and the time you were awake in between doesn't count as sleep.
 - **Dozes:** if you fall asleep without meaning to, log it with **+ Log a doze**: when it started, what you were doing and roughly how long it lasted.
 - Long-press a night, nap or doze to delete it.
 

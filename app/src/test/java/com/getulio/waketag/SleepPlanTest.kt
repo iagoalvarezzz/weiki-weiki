@@ -160,4 +160,71 @@ class SleepPlanTest {
         val e = SleepEntry(at(15, 23, 0), at(16, 0, 30))
         assertFalse(SleepPlan.isNap(e, listOf(manana, e), zone))
     }
+
+    // --- Volver a la cama ------------------------------------------------------------------
+
+    private val noche = SleepEntry(at(14, 23, 40), at(15, 7, 0))
+
+    @Test
+    fun volverALaCamaAlargaLaNocheYNoEsSiesta() {
+        // Apaga a las 07:00, pone otra a las 07:02 para las 07:22.
+        val r = SleepPlan.record(lastArmed = at(15, 7, 2), wake = at(15, 7, 22), previous = noche)
+        val updated = SleepEntry(at(14, 23, 40), at(15, 7, 22), awakeMs = 2 * 60_000L)
+        assertEquals(SleepPlan.Record.Extend(noche, updated), r)
+        // Duerme 7 h 20 + 20 min; los 2 min despierto no cuentan.
+        assertEquals("7 h 40 min", SleepText.duration(updated.durationMs))
+        val days = SleepPlan.days(listOf(updated), zone)
+        assertEquals(listOf(updated), days.single().nights)
+        assertTrue(days.single().naps.isEmpty())
+        val sum = SleepPlan.summary(listOf(updated), now = at(15, 12, 0), zone = zone)!!
+        assertEquals(7 * 60 + 22, sum.avgWakeMin)
+        assertEquals(0, sum.naps)
+    }
+
+    @Test
+    fun volverALaCamaVariasVecesSumaLoDespierto() {
+        val r1 = SleepPlan.record(at(15, 7, 1), at(15, 7, 20), noche) as SleepPlan.Record.Extend
+        val r2 = SleepPlan.record(at(15, 7, 25), at(15, 7, 45), r1.updated) as SleepPlan.Record.Extend
+        assertEquals(at(15, 7, 45), r2.updated.wake)
+        assertEquals(6 * 60_000L, r2.updated.awakeMs)
+        assertEquals(at(14, 23, 40), r2.updated.bed)
+    }
+
+    @Test
+    fun alarmaPuestaMasDeMediaHoraDespuesSigueSiendoSiesta() {
+        val r = SleepPlan.record(lastArmed = at(15, 7, 31), wake = at(15, 8, 0), previous = noche)
+        assertEquals(SleepPlan.Record.Add(SleepEntry(at(15, 7, 31), at(15, 8, 0))), r)
+        val all = listOf(noche, (r as SleepPlan.Record.Add).entry)
+        assertTrue(SleepPlan.isNap(r.entry, all, zone))
+    }
+
+    @Test
+    fun alargarUnaSiesta() {
+        val siesta = SleepEntry(at(15, 15, 0), at(15, 15, 30))
+        val r = SleepPlan.record(at(15, 15, 31), at(15, 15, 50), siesta) as SleepPlan.Record.Extend
+        val all = listOf(noche, r.updated)
+        assertTrue(SleepPlan.isNap(r.updated, all, zone))
+        assertEquals("49 min", SleepText.duration(r.updated.durationMs))
+    }
+
+    @Test
+    fun trasUnaSiestaDeNocheIrseADormirEsUnaNocheNueva() {
+        // Siesta hasta las 22:30; a las 22:35 pone la alarma de la mañana: más de 4 h, noche nueva.
+        val siesta = SleepEntry(at(14, 21, 30), at(14, 22, 30))
+        val r = SleepPlan.record(at(14, 22, 35), at(15, 7, 0), siesta)
+        assertEquals(SleepPlan.Record.Add(SleepEntry(at(14, 22, 35), at(15, 7, 0))), r)
+    }
+
+    @Test
+    fun alarmaDeRespaldoSinPonerNingunaNuevaSigueSinApuntarse() {
+        assertNull(SleepPlan.record(lastArmed = at(14, 23, 40), wake = at(15, 7, 15), previous = noche))
+    }
+
+    @Test
+    fun codificacionConRatoDespierto() {
+        val e = SleepEntry(at(14, 23, 40), at(15, 7, 22), 120_000L)
+        assertEquals(e, SleepPlan.decode(SleepPlan.encode(e)))
+        assertEquals("1,2", SleepPlan.encode(SleepEntry(1, 2)))
+        assertNull(SleepPlan.decode("1,2,-5"))
+    }
 }

@@ -14,7 +14,7 @@ class BackupFormatTest {
             AlarmSpec(1, 23, 15, 0, false),
         ),
         tones = mapOf(1 to "builtin:kalimba", 2 to "uri:content://media/internal/audio/media/12"),
-        sleep = listOf(SleepEntry(0L, 1_766_300_000_000L), SleepEntry(1_766_330_000_000L, 1_766_356_000_000L)),
+        sleep = listOf(SleepEntry(0L, 1_766_300_000_000L), SleepEntry(1_766_330_000_000L, 1_766_356_000_000L, 120_000L)),
         dozes = listOf(Doze(1_766_340_000_000L, 15, "en clase, con \"comillas\" y ñ")),
         exportedAt = 1_766_400_000_000L,
     )

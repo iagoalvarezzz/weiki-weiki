@@ -125,7 +125,7 @@
     <string name="add_doze">+ Apuntar cabezada</string>
     <string name="days">Días</string>
     <string name="no_nights">Todavía no hay noches. Se apuntan solas: al irte a dormir, activa (o guarda) la alarma; al día siguiente, apágala con el QR.</string>
-    <string name="diary_help">Acostarse = la última vez que activaste o guardaste una alarma. Despertar = cuando la apagaste con el QR. Es una siesta si pones la alarma después de levantarte y antes de las 21:00, o si suena entre las 21:00 y las 23:59. Las cabezadas (quedarte dormido sin querer) se apuntan a mano. Mantén pulsada una noche, siesta o cabezada para borrarla.</string>
+    <string name="diary_help">Acostarse = la última vez que activaste o guardaste una alarma. Despertar = cuando la apagaste con el QR. Es una siesta si pones la alarma después de levantarte y antes de las 21:00, o si suena entre las 21:00 y las 23:59. Si apagas la alarma y pones otra en menos de 30 minutos (vuelves a la cama), sigue la misma noche o siesta. Las cabezadas (quedarte dormido sin querer) se apuntan a mano. Mantén pulsada una noche, siesta o cabezada para borrarla.</string>
     <string name="no_full_nights">Sin noches completas esta semana</string>
     <string name="bed_avg">Te acuestas a las %s</string>
     <string name="wake_avg">Te levantas a las %s</string>

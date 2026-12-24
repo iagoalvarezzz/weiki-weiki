@@ -58,6 +58,7 @@ La app no está en Google Play.
 - **Acostarte:** la última vez que activaste o guardaste una alarma. Úsala así: pon la alarma justo al irte a dormir.
 - **Levantarte:** cuando la apagaste con el QR.
 - **Siesta:** una alarma que pones después de haberte levantado y antes de las 21:00, o que suena entre las 21:00 y las 23:59. Aparece en el mismo día que la noche y no altera tus medias de acostarte y levantarte.
+- **Volver a la cama:** si apagas la alarma y pones otra en menos de 30 minutos, que suene antes de 4 horas, no es una siesta: sigue la misma noche (o la misma siesta). Tu hora de levantarte pasa a ser la del último apagado, y el rato que estuviste despierto entre medias no cuenta como sueño.
 - **Cabezadas:** si te quedas dormido sin querer, apúntalo con **+ Apuntar cabezada**: cuándo empezó, qué estabas haciendo y cuánto duró, más o menos.
 - Mantén pulsada una noche, siesta o cabezada para borrarla.
 

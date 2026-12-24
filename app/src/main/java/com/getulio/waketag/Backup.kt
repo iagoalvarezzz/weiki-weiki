@@ -57,7 +57,10 @@ object BackupFormat {
         })
         root.put("sleep", JSONArray().apply {
             d.sleep.sortedBy { it.wake }.forEach { e ->
-                put(JSONObject().apply { put("bed", e.bed); put("wake", e.wake) })
+                put(JSONObject().apply {
+                    put("bed", e.bed); put("wake", e.wake)
+                    if (e.awakeMs > 0) put("awake", e.awakeMs)
+                })
             }
         })
         root.put("dozes", JSONArray().apply {
@@ -96,8 +99,8 @@ object BackupFormat {
             }
             val sleep = mutableListOf<SleepEntry>()
             root.getJSONArray("sleep").forEachObject { o ->
-                val e = SleepEntry(o.getLong("bed"), o.getLong("wake"))
-                check(e.wake > 0 && e.bed >= 0 && (!e.bedKnown || e.bed < e.wake))
+                val e = SleepEntry(o.getLong("bed"), o.getLong("wake"), o.optLong("awake", 0L))
+                check(e.wake > 0 && e.bed >= 0 && e.awakeMs >= 0 && (!e.bedKnown || e.bed + e.awakeMs < e.wake))
                 sleep += e
             }
             val dozes = mutableListOf<Doze>()

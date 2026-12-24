@@ -6,10 +6,13 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Una noche (o siesta) del diario. [bed] = 0 si no se activó ninguna alarma antes (hora desconocida). */
-data class SleepEntry(val bed: Long, val wake: Long) {
+/**
+ * Una noche (o siesta) del diario. [bed] = 0 si no se activó ninguna alarma antes (hora desconocida).
+ * [awakeMs]: rato despierto en medio, si apagaste la alarma y volviste a la cama (ver SleepPlan.record).
+ */
+data class SleepEntry(val bed: Long, val wake: Long, val awakeMs: Long = 0L) {
     val bedKnown: Boolean get() = bed > 0
-    val durationMs: Long get() = if (bedKnown) wake - bed else 0L
+    val durationMs: Long get() = if (bedKnown) maxOf(wake - bed - awakeMs, 0L) else 0L
 }
 
 /** Reglas del diario de sueño, sin dependencias de Android para poder probarlas. */
@@ -23,6 +26,12 @@ object SleepPlan {
      */
     const val SAME_MORNING_MS = 4 * 3_600_000L
 
+    /**
+     * Volver a la cama: una alarma puesta menos de esto (30 min) después de apagar la anterior, y que
+     * suena antes de SAME_MORNING_MS desde entonces, sigue la misma noche o siesta (no es una siesta nueva).
+     */
+    const val BACK_TO_BED_MS = 30 * 60_000L
+
     /** Una alarma puesta antes de esta hora (21:00), después de haberte levantado, es una siesta. */
     const val NAP_BEFORE_MIN = 21 * 60
 
@@ -31,6 +40,28 @@ object SleepPlan {
 
     /** Una alarma apagada desde esta hora (21:00) hasta medianoche nunca es el despertar de la mañana: siesta. */
     const val EVENING_WAKE_FROM_MIN = 21 * 60
+
+    /** Qué hacer en el diario al apagar una alarma. */
+    sealed class Record {
+        data class Add(val entry: SleepEntry) : Record()
+
+        /** Volviste a la cama: [old] se sustituye por [updated], que acaba más tarde. */
+        data class Extend(val old: SleepEntry, val updated: SleepEntry) : Record()
+    }
+
+    /**
+     * Al apagar la alarma a las [wake]: alarga la última noche o siesta si volviste a la cama
+     * (pusiste esta alarma poco después de apagar la anterior), o apunta una nueva con [entry].
+     */
+    fun record(lastArmed: Long, wake: Long, previous: SleepEntry?): Record? {
+        if (previous != null && lastArmed > previous.wake && lastArmed < wake &&
+            lastArmed - previous.wake <= BACK_TO_BED_MS && wake - previous.wake < SAME_MORNING_MS
+        ) {
+            val awake = previous.awakeMs + (lastArmed - previous.wake)
+            return Record.Extend(previous, previous.copy(wake = wake, awakeMs = awake))
+        }
+        return entry(lastArmed, wake, previous)?.let { Record.Add(it) }
+    }
 
     /**
      * Noche que se apunta al apagar la alarma a las [wake], o null si no hay que apuntar nada.
@@ -114,14 +145,16 @@ object SleepPlan {
         return (mean - 720 + 1440) % 1440
     }
 
-    fun encode(e: SleepEntry): String = "${e.bed},${e.wake}"
+    /** "acostarse,despertar" y, si volviste a la cama, ",rato despierto" (todo en ms). */
+    fun encode(e: SleepEntry): String = if (e.awakeMs > 0) "${e.bed},${e.wake},${e.awakeMs}" else "${e.bed},${e.wake}"
 
     fun decode(line: String): SleepEntry? {
         val p = line.trim().split(",")
-        if (p.size != 2) return null
+        if (p.size != 2 && p.size != 3) return null
         val bed = p[0].toLongOrNull() ?: return null
         val wake = p[1].toLongOrNull() ?: return null
-        return SleepEntry(bed, wake)
+        val awake = if (p.size == 3) p[2].toLongOrNull()?.takeIf { it >= 0 } ?: return null else 0L
+        return SleepEntry(bed, wake, awake)
     }
 }
 
@@ -187,8 +220,11 @@ object SleepLog {
     fun recordWake(c: Context, wake: Long) {
         synchronized(lock) {
             val all = read(c)
-            val e = SleepPlan.entry(Prefs.lastArmedAt(c), wake, all.lastOrNull()) ?: return
-            write(c, all + e)
+            when (val r = SleepPlan.record(Prefs.lastArmedAt(c), wake, all.lastOrNull())) {
+                is SleepPlan.Record.Add -> write(c, all + r.entry)
+                is SleepPlan.Record.Extend -> write(c, all.filter { it != r.old } + r.updated)
+                null -> {}
+            }
         }
     }
 
