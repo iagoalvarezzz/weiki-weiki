@@ -54,13 +54,34 @@ object SleepPlan {
      * (pusiste esta alarma poco después de apagar la anterior), o apunta una nueva con [entry].
      */
     fun record(lastArmed: Long, wake: Long, previous: SleepEntry?): Record? {
-        if (previous != null && lastArmed > previous.wake && lastArmed < wake &&
-            lastArmed - previous.wake <= BACK_TO_BED_MS && wake - previous.wake < SAME_MORNING_MS
-        ) {
-            val awake = previous.awakeMs + (lastArmed - previous.wake)
-            return Record.Extend(previous, previous.copy(wake = wake, awakeMs = awake))
-        }
+        if (previous != null) backToBed(previous, lastArmed, wake)?.let { return Record.Extend(previous, it) }
         return entry(lastArmed, wake, previous)?.let { Record.Add(it) }
+    }
+
+    /** [previous] alargada hasta [wake] si la alarma se puso ([armed]) al volver a la cama; si no, null. */
+    private fun backToBed(previous: SleepEntry, armed: Long, wake: Long): SleepEntry? {
+        if (armed <= previous.wake || armed >= wake) return null
+        if (armed - previous.wake > BACK_TO_BED_MS || wake - previous.wake >= SAME_MORNING_MS) return null
+        return previous.copy(wake = wake, awakeMs = previous.awakeMs + (armed - previous.wake))
+    }
+
+    /**
+     * Aplica "volver a la cama" a un diario ya guardado: une cada noche o siesta que empezó poco
+     * después de apagar la anterior con esa anterior. Corrige lo apuntado antes de que existiera
+     * la regla (salía como siesta) y las copias antiguas. Aplicarlo dos veces no cambia nada.
+     */
+    fun mergeBackToBed(entries: List<SleepEntry>): List<SleepEntry> {
+        val out = ArrayList<SleepEntry>(entries.size)
+        for (e in entries.sortedBy { it.wake }) {
+            val prev = out.lastOrNull()
+            val merged = if (prev != null && e.bedKnown) backToBed(prev, e.bed, e.wake) else null
+            if (merged != null) {
+                out[out.size - 1] = merged.copy(awakeMs = merged.awakeMs + e.awakeMs)
+            } else {
+                out += e
+            }
+        }
+        return out
     }
 
     /**
@@ -204,7 +225,7 @@ object SleepLog {
     fun read(c: Context): List<SleepEntry> = synchronized(lock) {
         val f = file(c)
         if (!f.exists()) emptyList()
-        else f.readLines().mapNotNull { SleepPlan.decode(it) }.sortedBy { it.wake }
+        else SleepPlan.mergeBackToBed(f.readLines().mapNotNull { SleepPlan.decode(it) })
     }
 
     private fun write(c: Context, entries: List<SleepEntry>) {

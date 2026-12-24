@@ -227,4 +227,38 @@ class SleepPlanTest {
         assertEquals("1,2", SleepPlan.encode(SleepEntry(1, 2)))
         assertNull(SleepPlan.decode("1,2,-5"))
     }
+
+    @Test
+    fun elDiarioAntiguoSeCorrigeAlLeerlo() {
+        // Lo que guardaba la versión anterior: dos "siestas" al volver a la cama y una siesta de verdad.
+        val guardado = listOf(
+            SleepEntry(at(14, 23, 40), at(15, 7, 0)),
+            SleepEntry(at(15, 7, 2), at(15, 7, 22)),
+            SleepEntry(at(15, 7, 25), at(15, 7, 45)),
+            SleepEntry(at(15, 15, 0), at(15, 15, 40)),
+        )
+        val corregido = SleepPlan.mergeBackToBed(guardado)
+        assertEquals(
+            listOf(
+                SleepEntry(at(14, 23, 40), at(15, 7, 45), awakeMs = 5 * 60_000L),
+                SleepEntry(at(15, 15, 0), at(15, 15, 40)),
+            ),
+            corregido,
+        )
+        assertEquals(corregido, SleepPlan.mergeBackToBed(corregido))
+        val sum = SleepPlan.summary(corregido, now = at(15, 20, 0), zone = zone)!!
+        assertEquals(1, sum.nights)
+        assertEquals(1, sum.naps)
+        assertEquals(7 * 60 + 45, sum.avgWakeMin)
+    }
+
+    @Test
+    fun alCorregirNoSeTocanLasNochesSinHoraNiLasSiestasDeVerdad() {
+        val guardado = listOf(
+            SleepEntry(at(14, 23, 40), at(15, 7, 0)),
+            SleepEntry(0L, at(15, 7, 20)), // sin hora de ponerla: no se sabe si volvió a la cama
+            SleepEntry(at(15, 9, 0), at(15, 9, 40)), // puesta 1 h 40 después: siesta
+        )
+        assertEquals(guardado, SleepPlan.mergeBackToBed(guardado))
+    }
 }
