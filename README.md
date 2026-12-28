@@ -21,9 +21,10 @@
 
 - **You have to get up to turn it off.** It rings until you scan your QR. Switching off the screen or leaving the app doesn't stop it, turning the volume down only lasts a couple of seconds, and if you switch the phone off it rings again when you switch it back on.
 - **Several alarms**, like the phone's clock app: time, days of the week and an on/off switch. With no days selected, it rings once and turns itself off.
-- **Five built-in sounds** (Marimba, Chimes, Kalimba, Electric piano and Digital), meant to be pleasant without letting you drift back to sleep. You can also pick any sound on the phone.
+- **Five built-in sounds** (Marimba, Chimes, Kalimba, Electric piano and Digital), meant to be pleasant without letting you drift back to sleep. You can also pick any sound on the phone, or **Random** to pick one of several each time it rings.
 - **The volume rises gradually** to full, over a time you choose from 0 to 60 seconds.
-- **Mute for 30 seconds**, up to 3 times per alarm.
+- **Mutes you choose:** how many times you can mute it (none to 10) and how long each mute lasts (10 seconds to 10 minutes). Vibration can be turned off.
+- **Protected settings:** if you turn it on, you can only change how the alarm rings during the hours you choose (12:00 to 22:00, for example). Half asleep, you can't make it easier.
 - **Ongoing notification** with the next alarm: "Alarm set for tomorrow at 07:00 · 8 hours and 15 minutes until it rings".
 - **Backup** to a file: if you reinstall the app or change phones, you get everything back.
 - **In English or Spanish.** By default it follows the phone's language; you can change it in Settings.
@@ -51,7 +52,7 @@ The app is not on Google Play.
 
 **Setting an alarm.** Tap **+ Add alarm**, choose the time, days and sound, and tap **Save**. Tap an alarm to change or delete it; the switch turns it on or off.
 
-**When it rings.** The camera screen opens, even with the phone locked. Point it at your QR and the alarm stops. If it's dark, **Light** turns on the flash. **Mute 30 s** silences it for a moment and it starts again by itself (3 times at most).
+**When it rings.** The camera screen opens, even with the phone locked. Point it at your QR and the alarm stops. If it's dark, **Light** turns on the flash. **Mute** silences it for a while and it starts again by itself, as many times as you set in **Settings → When it rings** (3 times of 30 seconds unless you change it).
 
 **Sleep diary.** It's behind the **Sleep diary** button on the main screen and fills itself in:
 
@@ -64,7 +65,9 @@ The app is not on Google Play.
 
 If you set two alarms in a row in the morning (a backup one), only the first one you turn off counts.
 
-**Backup.** In **Settings → Backup**, **Export data** saves a `weiki-weiki-YYYY-MM-DD.json` file wherever you choose (Downloads, Drive...) with your alarms and their sounds, the QR text, the volume ramp, the diary and the dozes. **Import data** reads it, shows you what's inside and, if you confirm, replaces everything in the app and reschedules the alarms. Keep the file off the phone: if you lose it along with the phone, it's no use. If you picked a sound from the phone's files and the new phone doesn't have it, a built-in sound plays until you choose another.
+**Backup.** In **Settings → Backup**, **Export data** saves a `weiki-weiki-YYYY-MM-DD.json` file wherever you choose (Downloads, Drive...) with your alarms and their sounds, the QR text, how the alarm rings, the protection, the diary and the dozes. **Import data** reads it, shows you what's inside and, if you confirm, replaces everything in the app and reschedules the alarms. Keep the file off the phone: if you lose it along with the phone, it's no use. If you picked a sound from the phone's files and the new phone doesn't have it, a built-in sound plays until you choose another.
+
+**Protect settings.** In **Settings → Protect settings**, turn on *Only allow changes at certain hours* and choose them (at least 2 hours, and they can cross midnight). Outside them you can still set, change and turn off alarms, but you can't change the mutes, the volume ramp, vibration, alarm sounds or the QR, import a backup or turn the protection off. Turning it on is always allowed. It relies on the phone's clock: changing the time by hand, or clearing the app's data, gets round it.
 
 **Language.** In **Settings → Language** you choose *Automatic* (the phone's language; if it isn't Spanish, the app is in English), *Español* or *English*.
 

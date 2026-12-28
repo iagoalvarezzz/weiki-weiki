@@ -169,11 +169,11 @@ class AlarmService : Service() {
     private fun muteNow() {
         val now = System.currentTimeMillis()
         if (Prefs.muteUntil(this) > now) return
-        if (Prefs.muteUsed(this) >= Prefs.MAX_MUTES) return
-        Prefs.useMute(this, now + Prefs.MUTE_MS)
+        if (Prefs.muteUsed(this) >= Prefs.maxMutes(this)) return
+        Prefs.useMute(this, now + Prefs.muteMs(this))
         stopSound()
         handler.removeCallbacks(resumeRunnable)
-        handler.postDelayed(resumeRunnable, Prefs.MUTE_MS)
+        handler.postDelayed(resumeRunnable, Prefs.muteMs(this))
         updateNotification()
     }
 
@@ -206,7 +206,7 @@ class AlarmService : Service() {
         // móvil antes de desbloquear tras reiniciar), los del sistema y, al final, dos que van
         // dentro del APK y siempre se pueden leer.
         val ids = Prefs.ringingIds(this)
-        val tone = if (ids.isEmpty()) Tones.DEFAULT else Prefs.tone(this, ids[0])
+        val tone = Tones.resolve(if (ids.isEmpty()) Tones.DEFAULT else Prefs.tone(this, ids[0]), Prefs.ringStartedAt(this))
         val candidates = listOfNotNull(
             Tones.uri(this, tone),
             RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM),
@@ -258,6 +258,7 @@ class AlarmService : Service() {
 
     @Suppress("DEPRECATION")
     private fun startVibration() {
+        if (!Prefs.vibrate(this)) return
         val v = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
         vibrator = v
         // Con atributos de alarma, la vibración no se suprime en modo silencio.

@@ -10,6 +10,7 @@ import android.net.Uri
  *    Funcionan siempre, también con el móvil recién encendido y aún sin desbloquear.
  *  - "system": el tono de alarma elegido en los ajustes del móvil.
  *  - "uri:<content://...>": un tono concreto del móvil, elegido con el selector del sistema.
+ *  - "random:<a>;<b>;...": cada vez que suena, uno de esos (de los anteriores) al azar.
  * Si el elegido no se puede leer, AlarmService prueba el del sistema y, en último caso, un pitido.
  */
 object Tones {
@@ -27,6 +28,30 @@ object Tones {
     val DEFAULT = "builtin:" + BUILT_IN[0].key
 
     fun builtIn(key: String): String = "builtin:$key"
+
+    private const val RANDOM = "random:"
+
+    fun isRandom(value: String): Boolean = value.startsWith(RANDOM)
+
+    /** Tono aleatorio entre [options] (al menos dos, sin repetir ni anidar). */
+    fun random(options: List<String>): String {
+        val clean = options.filter { it.isNotBlank() && !isRandom(it) && ';' !in it }.distinct()
+        return if (clean.size < 2) clean.firstOrNull() ?: DEFAULT else RANDOM + clean.joinToString(";")
+    }
+
+    fun randomOptions(value: String): List<String> =
+        if (isRandom(value)) value.removePrefix(RANDOM).split(";").filter { it.isNotBlank() && !isRandom(it) } else emptyList()
+
+    /**
+     * El tono concreto que suena. Para uno aleatorio, [seed] (la hora en que empezó a sonar) hace
+     * que sea el mismo durante toda la alarma, también tras un silencio o reiniciar el móvil.
+     */
+    fun resolve(value: String, seed: Long): String {
+        if (!isRandom(value)) return value
+        val options = randomOptions(value)
+        if (options.isEmpty()) return DEFAULT
+        return options[java.util.Random(seed).nextInt(options.size)]
+    }
     fun fromUri(uri: Uri): String = "uri:$uri"
 
     fun uri(c: Context, value: String): Uri? = when {
@@ -45,6 +70,7 @@ object Tones {
         } catch (e: Exception) {
             c.getString(R.string.tone_phone)
         }
+        isRandom(value) -> c.getString(R.string.tone_random_name, randomOptions(value).size)
         else -> c.getString(R.string.tone_system)
     }
 }

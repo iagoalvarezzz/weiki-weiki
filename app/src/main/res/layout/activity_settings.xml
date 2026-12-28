@@ -35,6 +35,18 @@
                 android:textSize="34sp" />
         </LinearLayout>
 
+        <!-- Solo con la protección activada y fuera del horario permitido. -->
+        <TextView
+            android:id="@+id/tvLocked"
+            style="@style/Body"
+            android:layout_width="match_parent"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_round"
+            android:fontFamily="@font/inter_bold"
+            android:padding="18dp"
+            android:textColor="@color/yellow"
+            android:visibility="gone" />
+
         <TextView
             style="@style/SectionTitle"
             android:text="@string/your_qr" />
@@ -104,6 +116,39 @@
 
         <TextView
             style="@style/SectionTitle"
+            android:text="@string/ring_section" />
+
+        <LinearLayout style="@style/Card">
+
+            <Button
+                android:id="@+id/btnMutes"
+                style="@style/Pill.Outline"
+                android:layout_marginTop="0dp" />
+
+            <Button
+                android:id="@+id/btnMuteLength"
+                style="@style/Pill.Outline" />
+
+            <Switch
+                android:id="@+id/swVibrate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/unbounded_heavy"
+                android:text="@string/vibrate"
+                android:textColor="@color/ink"
+                android:textSize="16sp"
+                android:thumbTint="@color/switch_thumb"
+                android:trackTint="@color/switch_track" />
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="12dp"
+                android:text="@string/ring_help" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
             android:text="@string/test" />
 
         <LinearLayout style="@style/Card">
@@ -116,6 +161,49 @@
                 android:id="@+id/btnTest"
                 style="@style/Pill"
                 android:text="@string/test_button" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/lock_section" />
+
+        <LinearLayout style="@style/Card">
+
+            <Switch
+                android:id="@+id/swLock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/unbounded_heavy"
+                android:text="@string/lock_switch"
+                android:textColor="@color/ink"
+                android:textSize="16sp"
+                android:thumbTint="@color/switch_thumb"
+                android:trackTint="@color/switch_track" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnLockFrom"
+                    style="@style/Pill.Outline"
+                    android:layout_width="0dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/btnLockTo"
+                    style="@style/Pill.Outline"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="12dp"
+                android:text="@string/lock_help" />
         </LinearLayout>
 
         <TextView

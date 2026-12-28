@@ -171,13 +171,15 @@ class RingActivity : LocalizedActivity() {
         }
         val now = System.currentTimeMillis()
         val until = Prefs.muteUntil(this)
-        val left = Prefs.MAX_MUTES - Prefs.muteUsed(this)
+        val maxMutes = Prefs.maxMutes(this)
+        val left = maxOf(maxMutes - Prefs.muteUsed(this), 0)
+        btnMute.visibility = if (maxMutes == 0) View.GONE else View.VISIBLE
         if (until > now) {
             btnMute.isEnabled = false
             btnMute.text = getString(R.string.muted_for, (until - now + 999L) / 1000L)
         } else {
             btnMute.isEnabled = left > 0
-            btnMute.text = getString(R.string.mute_left, left)
+            btnMute.text = getString(R.string.mute_left, RingConfig.durationLabel(Prefs.muteSeconds(this)), left)
         }
         val noSecret = Prefs.secret(this).isBlank()
         val camera = hasCamera()

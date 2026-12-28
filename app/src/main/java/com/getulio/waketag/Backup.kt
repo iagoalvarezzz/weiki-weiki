@@ -16,6 +16,12 @@ data class BackupData(
     val sleep: List<SleepEntry>,
     val dozes: List<Doze>,
     val exportedAt: Long = 0L,
+    val maxMutes: Int = RingConfig.DEFAULT_MUTES,
+    val muteSeconds: Int = RingConfig.DEFAULT_MUTE_SECONDS,
+    val vibrate: Boolean = true,
+    val lockEnabled: Boolean = false,
+    val lockFrom: Int = SettingsLock.DEFAULT_FROM_MIN,
+    val lockTo: Int = SettingsLock.DEFAULT_TO_MIN,
 )
 
 /**
@@ -43,6 +49,12 @@ object BackupFormat {
         root.put("qrText", d.qrText)
         root.put("rampSeconds", d.rampSeconds)
         root.put("lastArmedAt", d.lastArmedAt)
+        root.put("maxMutes", d.maxMutes)
+        root.put("muteSeconds", d.muteSeconds)
+        root.put("vibrate", d.vibrate)
+        root.put("lock", JSONObject().apply {
+            put("enabled", d.lockEnabled); put("fromMin", d.lockFrom); put("toMin", d.lockTo)
+        })
         root.put("alarms", JSONArray().apply {
             d.alarms.sortedBy { it.id }.forEach { a ->
                 put(JSONObject().apply {
@@ -109,7 +121,18 @@ object BackupFormat {
                 check(z.start > 0 && z.minutes > 0 && '\n' !in z.activity)
                 dozes += z
             }
+            // Copias de antes de estos ajustes: valores de serie.
+            val lock = root.optJSONObject("lock")
+            val lockFrom = lock?.optInt("fromMin", SettingsLock.DEFAULT_FROM_MIN) ?: SettingsLock.DEFAULT_FROM_MIN
+            val lockTo = lock?.optInt("toMin", SettingsLock.DEFAULT_TO_MIN) ?: SettingsLock.DEFAULT_TO_MIN
+            check(SettingsLock.validWindow(lockFrom, lockTo))
             return BackupData(
+                maxMutes = RingConfig.mutes(root.optInt("maxMutes", RingConfig.DEFAULT_MUTES)),
+                muteSeconds = RingConfig.muteSeconds(root.optInt("muteSeconds", RingConfig.DEFAULT_MUTE_SECONDS)),
+                vibrate = root.optBoolean("vibrate", true),
+                lockEnabled = lock?.optBoolean("enabled", false) ?: false,
+                lockFrom = lockFrom,
+                lockTo = lockTo,
                 qrText = root.getString("qrText").trim(),
                 rampSeconds = root.getInt("rampSeconds").coerceIn(0, VolumeRamp.MAX_SECONDS),
                 lastArmedAt = root.optLong("lastArmedAt", 0L).coerceAtLeast(0L),
@@ -147,6 +170,12 @@ object Backup {
             sleep = SleepLog.read(c),
             dozes = DozeLog.read(c),
             exportedAt = now,
+            maxMutes = Prefs.maxMutes(c),
+            muteSeconds = Prefs.muteSeconds(c),
+            vibrate = Prefs.vibrate(c),
+            lockEnabled = Prefs.lockEnabled(c),
+            lockFrom = Prefs.lockFrom(c),
+            lockTo = Prefs.lockTo(c),
         )
     }
 
@@ -174,6 +203,10 @@ object Backup {
     /** Sustituye todo lo guardado por la copia y reprograma las alarmas. */
     fun restore(c: Context, d: BackupData) {
         Prefs.restore(c, d.qrText, d.rampSeconds, d.lastArmedAt, d.alarms, d.tones)
+        Prefs.setMaxMutes(c, d.maxMutes)
+        Prefs.setMuteSeconds(c, d.muteSeconds)
+        Prefs.setVibrate(c, d.vibrate)
+        Prefs.setLock(c, d.lockEnabled, d.lockFrom, d.lockTo)
         SleepLog.replaceAll(c, d.sleep)
         DozeLog.replaceAll(c, d.dozes)
         AlarmScheduler.scheduleFromPrefs(c)

@@ -21,9 +21,10 @@
 
 - **Para apagar la alarma tienes que levantarte.** Suena hasta que escaneas tu QR. Apagar la pantalla o salir de la app no la para, si bajas el volumen vuelve al máximo en un par de segundos y, si apagas el móvil, vuelve a sonar al encenderlo.
 - **Varias alarmas**, como en el reloj del móvil: hora, días de la semana e interruptor. Si no marcas ningún día, suena una vez y se desactiva sola.
-- **Cinco tonos propios** (Marimba, Campanitas, Kalimba, Piano eléctrico y Digital), pensados para ser agradables sin dejarte volver a dormir. También puedes elegir cualquier tono del móvil.
+- **Cinco tonos propios** (Marimba, Campanitas, Kalimba, Piano eléctrico y Digital), pensados para ser agradables sin dejarte volver a dormir. También puedes elegir cualquier tono del móvil, o **Aleatorio** para que cada vez suene uno de varios.
 - **El volumen sube poco a poco** hasta el máximo, en el tiempo que elijas de 0 a 60 segundos.
-- **Silenciar 30 segundos**, hasta 3 veces por alarma.
+- **Silencios a tu medida:** cuántas veces se puede silenciar (de ninguna a 10) y cuánto dura cada silencio (de 10 segundos a 10 minutos). La vibración se puede quitar.
+- **Ajustes protegidos:** si lo activas, solo puedes cambiar cómo suena la alarma en el horario que elijas (de 12:00 a 22:00, por ejemplo). Medio dormido no puedes ablandarla.
 - **Notificación fija** con la próxima alarma: «Hay una alarma para mañana a las 07:00 · Quedan 8 horas y 15 minutos para que suene».
 - **Copia de seguridad** en un archivo: si reinstalas la app o cambias de móvil, lo recuperas todo.
 - **En español o en inglés.** Por defecto sigue el idioma del móvil; se cambia en Ajustes.
@@ -51,7 +52,7 @@ La app no está en Google Play.
 
 **Poner una alarma.** Pulsa **+ Añadir alarma**, elige hora, días y tono, y pulsa **Guardar**. Pulsa una alarma para cambiarla o borrarla; el interruptor la activa o desactiva.
 
-**Cuando suena.** Se abre la pantalla de la cámara, también con el móvil bloqueado. Apunta a tu QR y se apaga. Si está oscuro, **Luz** enciende el flash. **Silenciar 30 s** la calla un momento y vuelve a sonar sola (3 veces como máximo).
+**Cuando suena.** Se abre la pantalla de la cámara, también con el móvil bloqueado. Apunta a tu QR y se apaga. Si está oscuro, **Luz** enciende el flash. **Silenciar** la calla un rato y vuelve a sonar sola, tantas veces como hayas puesto en **Ajustes → Al sonar** (3 veces de 30 segundos si no lo cambias).
 
 **Diario de sueño.** Está en el botón **Diario de sueño** de la pantalla principal y se rellena solo:
 
@@ -64,7 +65,9 @@ La app no está en Google Play.
 
 Si pones dos alarmas seguidas por la mañana (una de respaldo), solo cuenta la primera que apagues.
 
-**Copia de seguridad.** En **Ajustes → Copia de seguridad**, **Exportar datos** guarda un archivo `weiki-weiki-AAAA-MM-DD.json` donde elijas (Descargas, Drive...) con tus alarmas y sus tonos, el texto del QR, el volumen progresivo, el diario y las cabezadas. **Importar datos** lo lee, te enseña qué contiene y, si confirmas, sustituye todo lo que haya en la app y vuelve a programar las alarmas. Guarda el archivo fuera del móvil: si lo pierdes con él, no sirve de nada. Si elegiste un tono de los archivos del móvil y en el nuevo no existe, suena uno integrado hasta que elijas otro.
+**Copia de seguridad.** En **Ajustes → Copia de seguridad**, **Exportar datos** guarda un archivo `weiki-weiki-AAAA-MM-DD.json` donde elijas (Descargas, Drive...) con tus alarmas y sus tonos, el texto del QR, cómo suena la alarma, la protección, el diario y las cabezadas. **Importar datos** lo lee, te enseña qué contiene y, si confirmas, sustituye todo lo que haya en la app y vuelve a programar las alarmas. Guarda el archivo fuera del móvil: si lo pierdes con él, no sirve de nada. Si elegiste un tono de los archivos del móvil y en el nuevo no existe, suena uno integrado hasta que elijas otro.
+
+**Proteger ajustes.** En **Ajustes → Proteger ajustes**, activa *Solo permitir cambios a ciertas horas* y elígelas (al menos 2 horas; pueden cruzar la medianoche). Fuera de ese horario puedes poner, cambiar y quitar alarmas, pero no cambiar los silencios, el volumen progresivo, la vibración, los tonos de las alarmas ni el QR, importar una copia ni quitar la protección. Activarla se puede siempre. Se basa en el reloj del móvil: cambiar la hora a mano, o borrar los datos de la app, se la salta.
 
 **Idioma.** En **Ajustes → Idioma** eliges entre *Automático* (el idioma del móvil; si no es español, la app sale en inglés), *Español* o *English*. Si ya usabas la app antes de que existiera esta opción, se queda en español.
 

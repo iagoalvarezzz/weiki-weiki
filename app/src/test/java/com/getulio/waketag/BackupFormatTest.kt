@@ -17,6 +17,12 @@ class BackupFormatTest {
         sleep = listOf(SleepEntry(0L, 1_766_300_000_000L), SleepEntry(1_766_330_000_000L, 1_766_356_000_000L, 120_000L)),
         dozes = listOf(Doze(1_766_340_000_000L, 15, "en clase, con \"comillas\" y ñ")),
         exportedAt = 1_766_400_000_000L,
+        maxMutes = 5,
+        muteSeconds = 120,
+        vibrate = false,
+        lockEnabled = true,
+        lockFrom = 20 * 60,
+        lockTo = 1 * 60,
     )
 
     private fun invalid(text: String): BackupFormat.Problem? {
@@ -74,5 +80,23 @@ class BackupFormatTest {
     @Test
     fun fileNameHasDate() {
         assertEquals("weiki-weiki-2026-12-22.json", BackupFormat.fileName(java.time.LocalDate.of(2026, 12, 22)))
+    }
+
+    @Test
+    fun copiaAntiguaSinAjustesDeSonarUsaLosDeSerie() {
+        val root = org.json.JSONObject(BackupFormat.encode(sample))
+        listOf("maxMutes", "muteSeconds", "vibrate", "lock").forEach { root.remove(it) }
+        val back = BackupFormat.decode(root.toString())
+        assertEquals(RingConfig.DEFAULT_MUTES, back.maxMutes)
+        assertEquals(RingConfig.DEFAULT_MUTE_SECONDS, back.muteSeconds)
+        assertEquals(true, back.vibrate)
+        assertEquals(false, back.lockEnabled)
+    }
+
+    @Test
+    fun rechazaUnHorarioDeProteccionImposible() {
+        val root = org.json.JSONObject(BackupFormat.encode(sample))
+        root.getJSONObject("lock").put("toMin", 20 * 60 + 30)
+        assertEquals(BackupFormat.Problem.IMPOSSIBLE, invalid(root.toString()))
     }
 }

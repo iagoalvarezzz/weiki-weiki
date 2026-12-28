@@ -12,8 +12,6 @@ import android.os.UserManager
  * de bloqueo tras un reinicio.
  */
 object Prefs {
-    const val MAX_MUTES = 3
-    const val MUTE_MS = 30_000L
     private const val NAME = "waketag"
     private const val KEY_DE_READY = "deReady"
 
@@ -174,6 +172,44 @@ object Prefs {
     fun setLanguage(c: Context, value: String) {
         sp(c).edit().putString("language", value.takeIf { it in Locales.ALL } ?: Locales.AUTO).commit()
     }
+
+    // --- Al sonar (protegido por SettingsLock) ---
+
+    fun maxMutes(c: Context): Int = RingConfig.mutes(sp(c).getInt("maxMutes", RingConfig.DEFAULT_MUTES))
+
+    fun setMaxMutes(c: Context, value: Int) {
+        sp(c).edit().putInt("maxMutes", RingConfig.mutes(value)).commit()
+    }
+
+    fun muteSeconds(c: Context): Int =
+        RingConfig.muteSeconds(sp(c).getInt("muteSeconds", RingConfig.DEFAULT_MUTE_SECONDS))
+
+    fun muteMs(c: Context): Long = muteSeconds(c) * 1000L
+
+    fun setMuteSeconds(c: Context, value: Int) {
+        sp(c).edit().putInt("muteSeconds", RingConfig.muteSeconds(value)).commit()
+    }
+
+    fun vibrate(c: Context): Boolean = sp(c).getBoolean("vibrate", true)
+
+    fun setVibrate(c: Context, value: Boolean) {
+        sp(c).edit().putBoolean("vibrate", value).commit()
+    }
+
+    // --- Protección de los ajustes ---
+
+    fun lockEnabled(c: Context): Boolean = sp(c).getBoolean("lockEnabled", false)
+    fun lockFrom(c: Context): Int = sp(c).getInt("lockFrom", SettingsLock.DEFAULT_FROM_MIN)
+    fun lockTo(c: Context): Int = sp(c).getInt("lockTo", SettingsLock.DEFAULT_TO_MIN)
+
+    fun setLock(c: Context, enabled: Boolean, fromMin: Int, toMin: Int) {
+        if (!SettingsLock.validWindow(fromMin, toMin)) return
+        sp(c).edit().putBoolean("lockEnabled", enabled).putInt("lockFrom", fromMin).putInt("lockTo", toMin).commit()
+    }
+
+    /** true si ahora se pueden cambiar los ajustes protegidos. */
+    fun settingsEditable(c: Context, now: java.time.LocalTime = java.time.LocalTime.now()): Boolean =
+        SettingsLock.editable(lockEnabled(c), lockFrom(c), lockTo(c), now.hour * 60 + now.minute)
 
     /** Última vez que se exportó una copia de seguridad (epoch ms); 0 si nunca. */
     fun lastBackupAt(c: Context): Long = sp(c).getLong("lastBackupAt", 0L)

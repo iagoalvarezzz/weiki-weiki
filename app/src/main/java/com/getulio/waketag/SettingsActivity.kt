@@ -9,10 +9,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.SeekBar
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.google.zxing.BarcodeFormat
@@ -44,6 +46,8 @@ class SettingsActivity : LocalizedActivity() {
         if (saved.isNotBlank()) showQr(saved)
 
         findViewById<Button>(R.id.btnSaveQr).setOnClickListener {
+            // Cambiar el QR también ablanda la alarma (otro QR a mano): protegido si ya hay uno.
+            if (Setup.hasQr(this) && !allowProtectedChange()) return@setOnClickListener
             val text = etSecret.text.toString().trim()
             val previous = Prefs.secret(this)
             if (text.length < 6) {
@@ -64,12 +68,20 @@ class SettingsActivity : LocalizedActivity() {
         sbRamp.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
                 tvRamp.text = VolumeRamp.label(value, lang)
-                if (fromUser) Prefs.setRampSeconds(this@SettingsActivity, value)
+                if (!fromUser) return
+                if (Prefs.settingsEditable(this@SettingsActivity)) {
+                    Prefs.setRampSeconds(this@SettingsActivity, value)
+                } else {
+                    bar.progress = Prefs.rampSeconds(this@SettingsActivity)
+                }
             }
 
             override fun onStartTrackingTouch(bar: SeekBar) {}
             override fun onStopTrackingTouch(bar: SeekBar) {}
         })
+
+        setUpRingOptions()
+        setUpLock()
 
         findViewById<Button>(R.id.btnTest).setOnClickListener {
             if (Setup.hasQr(this) && !Setup.hasCamera(this)) {
@@ -110,6 +122,8 @@ class SettingsActivity : LocalizedActivity() {
         refreshStatus()
         refreshBackup()
         refreshLanguage()
+        refreshRingOptions()
+        refreshLock()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -175,6 +189,8 @@ class SettingsActivity : LocalizedActivity() {
 
     private fun startImport() {
         if (Prefs.ringing(this)) return toast(getString(R.string.stop_alarm_first))
+        // Una copia trae otros ajustes y otro QR: protegido.
+        if (!allowProtectedChange()) return
         // */*: según dónde se guardó, el mismo archivo llega como JSON, texto o binario.
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
@@ -234,6 +250,7 @@ class SettingsActivity : LocalizedActivity() {
 
     private fun import(backup: BackupData) {
         if (Prefs.ringing(this)) return toast(getString(R.string.stop_alarm_first))
+        if (!allowProtectedChange()) return
         try {
             val previousQr = Prefs.secret(this)
             Backup.restore(this, backup)
@@ -241,6 +258,8 @@ class SettingsActivity : LocalizedActivity() {
             if (backup.qrText.isNotBlank()) showQr(backup.qrText) else imgQr.setImageDrawable(null)
             findViewById<SeekBar>(R.id.sbRamp).progress = backup.rampSeconds
             refreshStatus()
+            refreshRingOptions()
+            refreshLock()
             val qrChanged = previousQr.isNotBlank() && previousQr != backup.qrText
             toast(getString(if (qrChanged) R.string.imported_qr_changed else R.string.imported))
         } catch (e: Exception) {
@@ -272,6 +291,139 @@ class SettingsActivity : LocalizedActivity() {
         resources.getQuantityString(R.plurals.entries_count, d.sleep.size, d.sleep.size),
         resources.getQuantityString(R.plurals.dozes_count, d.dozes.size, d.dozes.size),
     ).joinToString(" · ")
+
+    // --- Al sonar -------------------------------------------------------------------------
+
+    private fun setUpRingOptions() {
+        findViewById<Button>(R.id.btnMutes).setOnClickListener {
+            if (!allowProtectedChange()) return@setOnClickListener
+            val values = (0..RingConfig.MAX_MUTES).toList()
+            AlertDialog.Builder(this)
+                .setTitle(R.string.mutes_title)
+                .setSingleChoiceItems(values.map { mutesLabel(it) }.toTypedArray(), values.indexOf(Prefs.maxMutes(this))) { d, which ->
+                    d.dismiss()
+                    if (!allowProtectedChange()) return@setSingleChoiceItems
+                    Prefs.setMaxMutes(this, values[which])
+                    refreshRingOptions()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+        findViewById<Button>(R.id.btnMuteLength).setOnClickListener {
+            if (!allowProtectedChange()) return@setOnClickListener
+            val values = RingConfig.MUTE_SECONDS
+            AlertDialog.Builder(this)
+                .setTitle(R.string.mute_length_title)
+                .setSingleChoiceItems(values.map { RingConfig.durationLabel(it) }.toTypedArray(), values.indexOf(Prefs.muteSeconds(this))) { d, which ->
+                    d.dismiss()
+                    if (!allowProtectedChange()) return@setSingleChoiceItems
+                    Prefs.setMuteSeconds(this, values[which])
+                    refreshRingOptions()
+                }
+                .setNegativeButton(R.string.cancel, null)
+                .show()
+        }
+        findViewById<Switch>(R.id.swVibrate).setOnCheckedChangeListener { sw, checked ->
+            if (checked == Prefs.vibrate(this)) return@setOnCheckedChangeListener
+            if (allowProtectedChange()) Prefs.setVibrate(this, checked) else sw.isChecked = !checked
+        }
+    }
+
+    private fun mutesLabel(n: Int): String = if (n == 0) getString(R.string.mutes_none) else n.toString()
+
+    private fun refreshRingOptions() {
+        findViewById<Button>(R.id.btnMutes).text = getString(R.string.mutes_button, mutesLabel(Prefs.maxMutes(this)))
+        findViewById<Button>(R.id.btnMuteLength).apply {
+            text = getString(R.string.mute_length_button, RingConfig.durationLabel(Prefs.muteSeconds(this@SettingsActivity)))
+            visibility = if (Prefs.maxMutes(this@SettingsActivity) == 0) View.GONE else View.VISIBLE
+        }
+        findViewById<Switch>(R.id.swVibrate).isChecked = Prefs.vibrate(this)
+    }
+
+    // --- Protección de los ajustes ---------------------------------------------------------
+
+    /** Comprueba en el momento de cambiar algo protegido; si está bloqueado, avisa y refresca la pantalla. */
+    private fun allowProtectedChange(): Boolean {
+        if (Prefs.settingsEditable(this)) return true
+        toast(getString(R.string.lock_locked_toast, clockOf(Prefs.lockFrom(this))))
+        refreshLock()
+        return false
+    }
+
+    private fun clockOf(minuteOfDay: Int) = AlarmText.hhmm(minuteOfDay / 60, minuteOfDay % 60)
+
+    private fun setUpLock() {
+        val sw = findViewById<Switch>(R.id.swLock)
+        sw.setOnCheckedChangeListener { _, checked ->
+            if (checked == Prefs.lockEnabled(this)) return@setOnCheckedChangeListener
+            if (checked) {
+                // Activarla siempre se puede (endurece); se confirma porque fuera del horario no se podrá quitar.
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.lock_enable_q)
+                    .setMessage(getString(R.string.lock_enable_msg, clockOf(Prefs.lockFrom(this)), clockOf(Prefs.lockTo(this))))
+                    .setPositiveButton(R.string.lock_enable_ok) { _, _ ->
+                        Prefs.setLock(this, true, Prefs.lockFrom(this), Prefs.lockTo(this))
+                        refreshLock()
+                    }
+                    .setNegativeButton(R.string.cancel, null)
+                    .setOnDismissListener { refreshLock() }
+                    .show()
+            } else if (allowProtectedChange()) {
+                Prefs.setLock(this, false, Prefs.lockFrom(this), Prefs.lockTo(this))
+                refreshLock()
+            } else {
+                refreshLock()
+            }
+        }
+        findViewById<Button>(R.id.btnLockFrom).setOnClickListener { chooseLockHour(from = true) }
+        findViewById<Button>(R.id.btnLockTo).setOnClickListener { chooseLockHour(from = false) }
+    }
+
+    private fun chooseLockHour(from: Boolean) {
+        if (!allowProtectedChange()) return
+        val hours = (0 until 24).map { it * 60 }
+        val current = if (from) Prefs.lockFrom(this) else Prefs.lockTo(this)
+        AlertDialog.Builder(this)
+            .setTitle(if (from) R.string.lock_from_title else R.string.lock_to_title)
+            .setSingleChoiceItems(hours.map { clockOf(it) }.toTypedArray(), hours.indexOf(current)) { d, which ->
+                d.dismiss()
+                if (!allowProtectedChange()) return@setSingleChoiceItems
+                val newFrom = if (from) hours[which] else Prefs.lockFrom(this)
+                val newTo = if (from) Prefs.lockTo(this) else hours[which]
+                if (!SettingsLock.validWindow(newFrom, newTo)) return@setSingleChoiceItems toast(getString(R.string.lock_too_short))
+                Prefs.setLock(this, Prefs.lockEnabled(this), newFrom, newTo)
+                refreshLock()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    /** Muestra el aviso y desactiva lo protegido mientras esté bloqueado. */
+    private fun refreshLock() {
+        val enabled = Prefs.lockEnabled(this)
+        val editable = Prefs.settingsEditable(this)
+        findViewById<Switch>(R.id.swLock).isChecked = enabled
+        findViewById<Button>(R.id.btnLockFrom).text = getString(R.string.lock_from, clockOf(Prefs.lockFrom(this)))
+        findViewById<Button>(R.id.btnLockTo).text = getString(R.string.lock_to, clockOf(Prefs.lockTo(this)))
+        findViewById<TextView>(R.id.tvLocked).apply {
+            visibility = if (editable) View.GONE else View.VISIBLE
+            text = getString(R.string.lock_banner, clockOf(Prefs.lockFrom(this@SettingsActivity)))
+        }
+        val qrLocked = !editable && Setup.hasQr(this)
+        listOf<View>(etSecret, findViewById(R.id.btnSaveQr)).forEach { setUsable(it, !qrLocked) }
+        listOf<View>(
+            findViewById(R.id.sbRamp), findViewById(R.id.btnMutes), findViewById(R.id.btnMuteLength),
+            findViewById(R.id.swVibrate), findViewById(R.id.btnImport),
+            findViewById(R.id.btnLockFrom), findViewById(R.id.btnLockTo),
+        ).forEach { setUsable(it, editable) }
+        // Con la protección activa y fuera de horario, el interruptor no se puede apagar.
+        setUsable(findViewById(R.id.swLock), editable || !enabled)
+    }
+
+    private fun setUsable(v: View, usable: Boolean) {
+        v.isEnabled = usable
+        v.alpha = if (usable) 1f else 0.4f
+    }
 
     // --- Idioma ---------------------------------------------------------------------------
 

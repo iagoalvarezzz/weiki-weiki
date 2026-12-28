@@ -133,7 +133,13 @@ class MainActivity : LocalizedActivity() {
         var tone = existing?.let { Prefs.tone(this, it.id) } ?: Tones.DEFAULT
         val btnTone = view.findViewById<Button>(R.id.btnTone)
         btnTone.text = getString(R.string.tone_label, Tones.name(this, tone))
+        // Con los ajustes protegidos no se puede cambiar el tono (uno suave ablandaría la alarma).
+        if (!Prefs.settingsEditable(this)) {
+            btnTone.isEnabled = false
+            btnTone.alpha = 0.4f
+        }
         btnTone.setOnClickListener {
+            if (!Prefs.settingsEditable(this)) return@setOnClickListener
             chooseTone(tone) { picked ->
                 tone = picked
                 btnTone.text = getString(R.string.tone_label, Tones.name(this, picked))
@@ -154,7 +160,7 @@ class MainActivity : LocalizedActivity() {
                     days = days,
                     enabled = canEnable(),
                 )
-                Prefs.setTone(this, alarm.id, tone)
+                if (existing == null || Prefs.settingsEditable(this)) Prefs.setTone(this, alarm.id, tone)
                 saveAlarm(alarm)
             }
             .setNegativeButton(R.string.cancel, null)
@@ -172,11 +178,21 @@ class MainActivity : LocalizedActivity() {
     /** Lista de tonos con escucha previa al tocar cada uno. [done] recibe el valor elegido. */
     private fun chooseTone(current: String, done: (String) -> Unit) {
         val values = Tones.BUILT_IN.map { Tones.builtIn(it.key) } + Tones.SYSTEM
-        val labels = Tones.BUILT_IN.map { getString(it.nameRes) } + getString(R.string.tone_system) + getString(R.string.tone_other)
-        var selected = values.indexOf(current).let { if (it < 0 && current.startsWith("uri:")) -1 else it }
+        val randomIndex = values.size + 1
+        val labels = Tones.BUILT_IN.map { getString(it.nameRes) } + getString(R.string.tone_system) +
+            getString(R.string.tone_other) + getString(R.string.tone_random)
+        var selected = when {
+            Tones.isRandom(current) -> randomIndex
+            else -> values.indexOf(current)
+        }
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.tone_title)
             .setSingleChoiceItems(labels.toTypedArray(), selected) { d, which ->
+                if (which == randomIndex) {
+                    d.dismiss()
+                    chooseRandomTones(values, current, done)
+                    return@setSingleChoiceItems
+                }
                 if (which == values.size) {
                     // Selector del sistema: devuelve el tono en onActivityResult.
                     d.dismiss()
@@ -202,6 +218,33 @@ class MainActivity : LocalizedActivity() {
             .setPositiveButton(R.string.choose) { _, _ -> if (selected in values.indices) done(values[selected]) }
             .setNegativeButton(R.string.cancel, null)
             .create()
+        dialog.setOnDismissListener { stopPreview() }
+        dialog.show()
+    }
+
+    /** Elegir entre qué tonos se sortea. Hacen falta al menos dos. */
+    private fun chooseRandomTones(values: List<String>, current: String, done: (String) -> Unit) {
+        val labels = Tones.BUILT_IN.map { getString(it.nameRes) } + getString(R.string.tone_system)
+        val previous = Tones.randomOptions(current)
+        val checked = BooleanArray(values.size) { values[it] in previous || (previous.isEmpty() && it < values.size - 1) }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.tone_random_title)
+            .setMultiChoiceItems(labels.toTypedArray(), checked) { _, which, isChecked ->
+                checked[which] = isChecked
+                if (isChecked) playPreview(values[which]) else stopPreview()
+            }
+            .setPositiveButton(R.string.choose, null)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+        dialog.setOnShowListener {
+            // Se comprueba aquí para no cerrar el diálogo si hay menos de dos marcados.
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val picked = values.filterIndexed { i, _ -> checked[i] }
+                if (picked.size < 2) return@setOnClickListener toast(getString(R.string.tone_random_min))
+                done(Tones.random(picked))
+                dialog.dismiss()
+            }
+        }
         dialog.setOnDismissListener { stopPreview() }
         dialog.show()
     }
