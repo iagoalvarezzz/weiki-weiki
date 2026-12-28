@@ -8,26 +8,31 @@ import java.util.Locale
 
 /**
  * Idioma de los textos que se montan en Kotlin (fechas, "quedan 8 h"...). Los demás textos están
- * en res/values (inglés, el de reserva) y res/values-es (español).
+ * en res/values (inglés, el de reserva), res/values-es (español) y res/values-gl (gallego).
  */
 enum class Lang {
-    ES, EN;
+    ES, EN, GL;
 
     companion object {
         /** El idioma con el que está configurado [c] (ya envuelto por [Locales.wrap]). */
-        fun of(c: Context): Lang = if (c.resources.configuration.locales[0].language == "es") ES else EN
+        fun of(c: Context): Lang = when (c.resources.configuration.locales[0].language) {
+            "es" -> ES
+            "gl" -> GL
+            else -> EN
+        }
     }
 }
 
 /**
- * Idioma elegido en Ajustes: automático (el del móvil), español o inglés. No usa AndroidX: cada
+ * Idioma elegido en Ajustes: automático (el del móvil), español, inglés o gallego. No usa AndroidX: cada
  * pantalla, el servicio de la alarma y las notificaciones envuelven su Context con [wrap].
  */
 object Locales {
     const val AUTO = "auto"
     const val ES = "es"
     const val EN = "en"
-    val ALL = listOf(AUTO, ES, EN)
+    const val GL = "gl"
+    val ALL = listOf(AUTO, ES, GL, EN)
 
     fun wrap(base: Context): Context {
         val chosen = Prefs.language(base)

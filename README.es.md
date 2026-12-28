@@ -27,7 +27,7 @@
 - **Ajustes protegidos:** si lo activas, solo puedes cambiar cómo suena la alarma en el horario que elijas (de 12:00 a 22:00, por ejemplo). Medio dormido no puedes ablandarla.
 - **Notificación fija** con la próxima alarma: «Hay una alarma para mañana a las 07:00 · Quedan 8 horas y 15 minutos para que suene».
 - **Copia de seguridad** en un archivo: si reinstalas la app o cambias de móvil, lo recuperas todo.
-- **En español o en inglés.** Por defecto sigue el idioma del móvil; se cambia en Ajustes.
+- **En español, gallego o inglés.** Por defecto sigue el idioma del móvil; se cambia en Ajustes.
 - **Diario de sueño automático.** Apunta a qué hora pusiste la alarma, que se toma como la hora de acostarte, y a qué hora la apagaste. Distingue las siestas de las noches y te deja apuntar a mano las cabezadas involuntarias. Muestra medias de la última semana.
 
 ## Instalar
@@ -69,7 +69,7 @@ Si pones dos alarmas seguidas por la mañana (una de respaldo), solo cuenta la p
 
 **Proteger ajustes.** En **Ajustes → Proteger ajustes**, activa *Solo permitir cambios a ciertas horas* y elígelas (al menos 2 horas; pueden cruzar la medianoche). Fuera de ese horario puedes poner, cambiar y quitar alarmas, pero no cambiar los silencios, el volumen progresivo, la vibración, los tonos de las alarmas ni el QR, importar una copia ni quitar la protección. Activarla se puede siempre. Se basa en el reloj del móvil: cambiar la hora a mano, o borrar los datos de la app, se la salta.
 
-**Idioma.** En **Ajustes → Idioma** eliges entre *Automático* (el idioma del móvil; si no es español, la app sale en inglés), *Español* o *English*. Si ya usabas la app antes de que existiera esta opción, se queda en español.
+**Idioma.** En **Ajustes → Idioma** eliges entre *Automático* (el idioma del móvil; si no es español ni gallego, la app sale en inglés), *Español*, *Galego* o *English*. Si ya usabas la app antes de que existiera esta opción, se queda en español.
 
 ## Privacidad
 
@@ -111,7 +111,7 @@ No hay forma de apagar la alarma desde la app sin el QR: es la gracia. Para evit
 | `Prefs`, `SleepLog`, `DozeLog` | Datos en el almacenamiento del dispositivo accesible antes de desbloquear. |
 | `Backup`, `BackupFormat` | Exporta e importa todo en un JSON. La importación valida el archivo entero antes de tocar nada. |
 | `SleepPlan`, `DozePlan`, `AlarmPlan`, `AlarmText`, `BackupFormat` | Reglas, textos y formato de la copia, cubiertos por pruebas unitarias. |
-| `Lang`, `Locales` | Idioma elegido. Los textos fijos están en `res/values` (inglés) y `res/values-es` (español). |
+| `Lang`, `Locales` | Idioma elegido. Los textos fijos están en `res/values` (inglés), `res/values-es` (español) y `res/values-gl` (gallego). |
 
 El identificador de la app es `com.getulio.waketag`, de cuando se llamaba WakeTag. Cambiarlo obligaría a desinstalar y perder los datos.
 
@@ -137,7 +137,7 @@ GitHub Actions (`.github/workflows/build.yml`) pasa las pruebas y compila en cad
 
 ## Contribuir
 
-Los issues y las pull requests son bienvenidos, en español o en inglés. Para añadir o corregir un texto de la app, cambia `tools/strings_src.py` (los dos idiomas a la vez). Antes de proponer un cambio grande, abre un issue para hablarlo. Las reglas del diario y de las alarmas tienen pruebas en `app/src/test`: añade las tuyas si las tocas.
+Los issues y las pull requests son bienvenidos, en español o en inglés. Para añadir o corregir un texto de la app, cambia `tools/strings_src.py` (inglés y español) y `tools/strings_gl.py` (gallego); el script no genera nada si falta algún texto en gallego. Antes de proponer un cambio grande, abre un issue para hablarlo. Las reglas del diario y de las alarmas tienen pruebas en `app/src/test`: añade las tuyas si las tocas.
 
 ## Ideas pendientes
 

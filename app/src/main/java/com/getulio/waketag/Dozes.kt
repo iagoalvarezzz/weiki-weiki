@@ -16,6 +16,7 @@ object DozePlan {
     val SUGGESTED = mapOf(
         Lang.ES to listOf("En clase", "Estudiando", "Viendo una serie", "Leyendo", "En el transporte", "En el sofá"),
         Lang.EN to listOf("In class", "Studying", "Watching a series", "Reading", "On public transport", "On the sofa"),
+        Lang.GL to listOf("Na clase", "Estudando", "Vendo unha serie", "Lendo", "No transporte", "No sofá"),
     )
 
     /** Duraciones que se ofrecen, en minutos. */

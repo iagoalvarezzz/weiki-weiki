@@ -27,7 +27,7 @@
 - **Protected settings:** if you turn it on, you can only change how the alarm rings during the hours you choose (12:00 to 22:00, for example). Half asleep, you can't make it easier.
 - **Ongoing notification** with the next alarm: "Alarm set for tomorrow at 07:00 · 8 hours and 15 minutes until it rings".
 - **Backup** to a file: if you reinstall the app or change phones, you get everything back.
-- **In English or Spanish.** By default it follows the phone's language; you can change it in Settings.
+- **In English, Spanish or Galician.** By default it follows the phone's language; you can change it in Settings.
 - **Automatic sleep diary.** It records when you set the alarm, taken as your bedtime, and when you turned it off. It tells naps apart from nights and lets you log involuntary dozes by hand. It shows averages for the last week.
 
 ## Install
@@ -69,7 +69,7 @@ If you set two alarms in a row in the morning (a backup one), only the first one
 
 **Protect settings.** In **Settings → Protect settings**, turn on *Only allow changes at certain hours* and choose them (at least 2 hours, and they can cross midnight). Outside them you can still set, change and turn off alarms, but you can't change the mutes, the volume ramp, vibration, alarm sounds or the QR, import a backup or turn the protection off. Turning it on is always allowed. It relies on the phone's clock: changing the time by hand, or clearing the app's data, gets round it.
 
-**Language.** In **Settings → Language** you choose *Automatic* (the phone's language; if it isn't Spanish, the app is in English), *Español* or *English*.
+**Language.** In **Settings → Language** you choose *Automatic* (the phone's language; if it isn't Spanish or Galician, the app is in English), *Español*, *Galego* or *English*.
 
 ## Privacy
 
@@ -111,7 +111,7 @@ There's no way to turn off the alarm from the app without the QR: that's the poi
 | `Prefs`, `SleepLog`, `DozeLog` | Data in device-protected storage, readable before unlocking. |
 | `Backup`, `BackupFormat` | Exports and imports everything as JSON. Import validates the whole file before touching anything. |
 | `SleepPlan`, `DozePlan`, `AlarmPlan`, `AlarmText`, `BackupFormat` | Rules, texts and backup format, covered by unit tests. |
-| `Lang`, `Locales` | The chosen language. Fixed texts live in `res/values` (English) and `res/values-es` (Spanish). |
+| `Lang`, `Locales` | The chosen language. Fixed texts live in `res/values` (English), `res/values-es` (Spanish) and `res/values-gl` (Galician). |
 
 The app ID is `com.getulio.waketag`, from when it was called WakeTag. Changing it would force users to uninstall and lose their data.
 
@@ -137,7 +137,7 @@ GitHub Actions (`.github/workflows/build.yml`) runs the tests and builds on ever
 
 ## Contributing
 
-Issues and pull requests are welcome, in English or Spanish. To add or fix an app text, change `tools/strings_src.py` (both languages at once). Before proposing a big change, open an issue to discuss it. The diary and alarm rules have tests in `app/src/test`: add yours if you change them.
+Issues and pull requests are welcome, in English or Spanish. To add or fix an app text, change `tools/strings_src.py` (English and Spanish) and `tools/strings_gl.py` (Galician); the script refuses to run if a Galician text is missing. Before proposing a big change, open an issue to discuss it. The diary and alarm rules have tests in `app/src/test`: add yours if you change them.
 
 ## Ideas
 

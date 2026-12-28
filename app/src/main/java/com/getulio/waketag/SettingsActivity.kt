@@ -431,6 +431,7 @@ class SettingsActivity : LocalizedActivity() {
     private fun languageName(value: String): String = when (value) {
         Locales.ES -> "Español"
         Locales.EN -> "English"
+        Locales.GL -> "Galego"
         else -> getString(R.string.language_auto)
     }
 

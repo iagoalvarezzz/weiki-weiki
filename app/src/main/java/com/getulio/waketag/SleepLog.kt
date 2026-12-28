@@ -198,10 +198,12 @@ object SleepText {
     private val DAYS = mapOf(
         Lang.ES to listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"),
         Lang.EN to listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+        Lang.GL to listOf("Luns", "Martes", "Mércores", "Xoves", "Venres", "Sábado", "Domingo"),
     )
     private val MONTHS = mapOf(
         Lang.ES to listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"),
         Lang.EN to listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+        Lang.GL to listOf("xan", "feb", "mar", "abr", "mai", "xuñ", "xul", "ago", "set", "out", "nov", "dec"),
     )
 
     /** Fecha de la mañana: "Lunes 15 dic" / "Monday 15 Dec". */

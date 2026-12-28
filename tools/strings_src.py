@@ -1,5 +1,6 @@
 # Fuente única de los textos de la app: (nombre, inglés, español).
-# Genera app/src/main/res/values/strings.xml (inglés, idioma por defecto) y values-es/strings.xml.
+# Genera app/src/main/res/values/strings.xml (inglés, idioma por defecto), values-es y values-gl
+# (el gallego está en strings_gl.py; tiene que tener todos los textos).
 # Uso: python3 tools/strings_src.py
 S = [
 # Pantalla principal
@@ -190,16 +191,17 @@ def esc(s):
         s = "\\" + s
     return s
 
-def write(path, col):
+def write(path, col, texts=None, plurals=None):
     import os
     os.makedirs(os.path.dirname(path), exist_ok=True)
     out = ['<?xml version="1.0" encoding="utf-8"?>',
            '<!-- Generado por tools/strings_src.py: edita allí, no aquí. -->',
            '<resources>']
     for row in S:
-        out.append(f'    <string name="{row[0]}">{esc(row[col])}</string>')
+        text = texts[row[0]] if texts else row[col]
+        out.append(f'    <string name="{row[0]}">{esc(text)}</string>')
     for name, en, es in P:
-        one, other = (en, es)[col - 1]
+        one, other = plurals[name] if plurals else (en, es)[col - 1]
         out.append(f'    <plurals name="{name}">')
         out.append(f'        <item quantity="one">{esc(one)}</item>')
         if col == 2:  # el español tiene además "many" (p. ej. 1.000.000), igual que "other"
@@ -216,4 +218,12 @@ if __name__ == "__main__":
     assert len(names) == len(set(names)), "nombres repetidos"
     write(os.path.join(root, "values", "strings.xml"), 1)
     write(os.path.join(root, "values-es", "strings.xml"), 2)
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from strings_gl import GL, GL_PLURALS
+    missing = set(names) - set(GL)
+    extra = set(GL) - set(names)
+    assert not missing and not extra, f"galego: faltan {sorted(missing)}, sobran {sorted(extra)}"
+    assert set(GL_PLURALS) == {p[0] for p in P}, "galego: plurales distintos"
+    write(os.path.join(root, "values-gl", "strings.xml"), 3, GL, GL_PLURALS)
     print(len(S), "textos,", len(P), "plurales")

@@ -33,5 +33,6 @@ object VolumeRamp {
     fun label(rampSeconds: Int, lang: Lang): String = when (lang) {
         Lang.ES -> if (rampSeconds <= 0) "Al máximo desde el primer segundo" else "Llega al máximo en $rampSeconds s"
         Lang.EN -> if (rampSeconds <= 0) "Full volume from the first second" else "Reaches full volume in $rampSeconds s"
+        Lang.GL -> if (rampSeconds <= 0) "Ao máximo desde o primeiro segundo" else "Chega ao máximo en $rampSeconds s"
     }
 }
